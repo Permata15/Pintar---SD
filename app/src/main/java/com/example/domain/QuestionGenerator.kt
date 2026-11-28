@@ -35,7 +35,7 @@ object QuestionGenerator {
         }
         if (b.size < DifficultyTier.QUESTIONS_PER_LEVEL) {
             // Cadangan: ambil dari jenjang sebelumnya agar selalu 15 soal
-            val backup = (1..level).flatMap { templatesFor(subject, it) }
+            val backup = (1..minOf(DifficultyTier.MAX_LEVEL, level + 3)).flatMap { templatesFor(subject, it) }
             while (b.size < DifficultyTier.QUESTIONS_PER_LEVEL && attempts < 3000) {
                 backup[b.rnd.nextInt(backup.size)].invoke(b)
                 attempts++
@@ -860,7 +860,7 @@ internal object EngT {
     }
 
     fun forLevel(level: Int): List<QBuilder.() -> Unit> = when (level) {
-        1 -> listOf(colorOf)
+        1 -> listOf(colorOf, enToId(setOf("color")), idToEn(setOf("color")))
         2 -> listOf(numDigitToWord(1, 10), numWordToDigit(1, 10))
         3 -> listOf(emojiToWord(setOf("animal")))
         4 -> listOf(emojiToWord(setOf("food")))

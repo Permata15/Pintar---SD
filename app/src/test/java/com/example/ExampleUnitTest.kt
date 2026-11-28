@@ -14,6 +14,7 @@ class ExampleUnitTest {
     fun everySubjectAndLevelProvidesFifteenValidQuestions() {
         assertEquals(25, DifficultyTier.entries.size)
         val dump = StringBuilder()
+        val problems = mutableListOf<String>()
         try { Subject.entries.forEach { subject ->
             DifficultyTier.entries.forEach { tier ->
                 val session = CurriculumRepository.getQuizSession(subject, tier)
@@ -26,11 +27,11 @@ class ExampleUnitTest {
                     q.options.forEachIndexed { oi, o -> dump.append(if (oi == q.correctIndex) "[*${o.text}*] " else "${o.text} | ") }
                     dump.append("\n")
                 }
-                assertEquals("Expected 15 questions for $subject ${tier.level}", 15, session.size)
-                assertEquals("Duplicate prompts in $subject ${tier.level}", session.size, session.map { it.prompt + it.arabicDisplay + it.visualGroup1Count + it.options.joinToString { o -> o.text } }.toSet().size)
+                if (session.size != 15) problems.add("COUNT $subject ${tier.level}: ${session.size}")
+                if (session.map { it.prompt + it.arabicDisplay + it.visualGroup1Count + it.options.joinToString { o -> o.text } }.toSet().size != session.size) problems.add("DUP $subject ${tier.level}")
                 session.forEach { question ->
-                    assertTrue("Too few options ${question.id}", question.options.size >= 2)
-                    assertEquals("Duplicate option text ${question.id}", question.options.size, question.options.map { it.text }.toSet().size)
+                    if (question.options.size < 2) problems.add("FEW ${question.id}")
+                    if (question.options.map { it.text }.toSet().size != question.options.size) problems.add("DUPOPT ${question.id}")
                     assertTrue(
                         "Invalid correctIndex for ${question.id}",
                         question.correctIndex in question.options.indices
@@ -40,8 +41,9 @@ class ExampleUnitTest {
                 }
             }
         } } finally {
-            java.io.File("build/question-dump.txt").writeText(dump.toString())
+            java.io.File("build/question-dump.txt").writeText("PROBLEMS: $problems\n" + dump.toString())
         }
+        assertTrue("Problems: $problems", problems.isEmpty())
     }
 
     @Test
