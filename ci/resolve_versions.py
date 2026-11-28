@@ -5,7 +5,7 @@ checks = {
     "agp": "https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml",
     "kotlin": "https://repo1.maven.org/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml",
     "googleDevtoolsKsp": "https://repo1.maven.org/maven2/com/google/devtools/ksp/symbol-processing-gradle-plugin/maven-metadata.xml",
-    "secretsGradlePlugin": "https://repo1.maven.org/maven2/com/google/android/libraries/mapsplatform/secrets-gradle-plugin/secrets-gradle-plugin/maven-metadata.xml",
+    "secretsGradlePlugin": "https://plugins.gradle.org/m2/com/google/android/libraries/mapsplatform/secrets-gradle-plugin/com.google.android.libraries.mapsplatform.secrets-gradle-plugin.gradle.plugin/maven-metadata.xml",
     "googleServices": "https://dl.google.com/dl/android/maven2/com/google/gms/google-services/maven-metadata.xml",
     "roomRuntime": "https://dl.google.com/dl/android/maven2/androidx/room/room-runtime/maven-metadata.xml",
 }
@@ -14,7 +14,10 @@ def key(v): return [int(x) for x in v.split(".")]
 s = open(TOML).read()
 for name, url in checks.items():
     cur = re.search(rf'^{name} = "([^"]+)"', s, re.M).group(1)
-    vers = [v.text for v in ET.fromstring(urllib.request.urlopen(url, timeout=60).read()).iter("version")]
+    try:
+        vers = [v.text for v in ET.fromstring(urllib.request.urlopen(url, timeout=60).read()).iter("version")]
+    except Exception as e:
+        print(f"{name}: {cur} (tidak bisa dicek: {e})"); continue
     ok = cur in vers
     rel = sorted([v for v in vers if stable.match(v)], key=key)
     print(f"{name}: {cur} {'OK' if ok else 'TIDAK ADA'} | terbaru stabil: {rel[-1] if rel else '?'}")
