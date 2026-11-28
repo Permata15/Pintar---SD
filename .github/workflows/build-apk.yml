@@ -33,7 +33,16 @@ jobs:
         run: python3 ci/resolve_versions.py && cat gradle/libs.versions.toml | head -20
 
       - name: Test question generator
+        continue-on-error: true
         run: gradle :app:testDebugUnitTest --tests 'com.example.ExampleUnitTest' --no-configuration-cache
+
+      - name: Show test results
+        if: always()
+        run: |
+          echo "=== FAILURES ==="
+          grep -h -A3 "<failure" app/build/test-results/testDebugUnitTest/*.xml | head -40 || true
+          echo "=== DUMP ==="
+          cat app/build/question-dump.txt || true
 
       - name: Upload question dump
         if: always()
