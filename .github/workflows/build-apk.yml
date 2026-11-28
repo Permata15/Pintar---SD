@@ -29,6 +29,9 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
+      - name: Resolve plugin versions
+        run: python3 ci/resolve_versions.py && cat gradle/libs.versions.toml | head -20
+
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace --no-configuration-cache
 
