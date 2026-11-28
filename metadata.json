@@ -1,0 +1,6 @@
+{
+  "name": "Pintar SD",
+  "description": "Aplikasi game edukasi offline interaktif untuk anak kelas 1 SD dengan 5 mata pelajaran, fitur suara, sistem poin, tantangan berjenjang, dan dasbor laporan orang tua.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

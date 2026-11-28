@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Pintar SD</string>
+    <string name="tagline_offline">Mode Offline Aktif • Belajar Kapan Saja</string>
+    <string name="nav_learn">Belajar</string>
+    <string name="nav_awards">Lencana</string>
+    <string name="nav_parent">Orang Tua</string>
+    <string name="listen_question">Dengarkan Soal</string>
+    <string name="speaking_now">Sedang Membacakan...</string>
+    <string name="next_question">Lanjut</string>
+    <string name="finish_quiz">Lihat Hasil</string>
+</resources>
