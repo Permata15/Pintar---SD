@@ -34,7 +34,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,6 +52,8 @@ import com.example.data.local.ChildProfileEntity
 import com.example.data.local.SubjectProgressEntity
 import com.example.domain.DifficultyTier
 import com.example.domain.FlashCardItem
+import com.example.domain.QuestionGenerator
+import com.example.domain.Rewards
 import com.example.domain.Subject
 import com.example.ui.components.BouncyCard
 import com.example.ui.components.MascotBubble
@@ -107,7 +111,16 @@ fun SubjectLevelsScreen(
                 .padding(innerPadding),
             contentAlignment = Alignment.TopCenter
         ) {
+            val listState = rememberLazyListState()
+            val highestUnlocked = if (profile.unlockAllLevels) 1 else progressList
+                .filter { it.subjectName == subject.name && it.unlocked }
+                .maxOfOrNull { it.tierLevel } ?: 1
+            LaunchedEffect(subject, highestUnlocked) {
+                // Langsung gulir ke jenjang terakhir yang terbuka (4 item pertama adalah header)
+                if (highestUnlocked > 2) listState.scrollToItem((highestUnlocked + 4 - 2).coerceAtLeast(0))
+            }
             LazyColumn(
+                state = listState,
                 modifier = Modifier
                     .fillMaxSize()
                     .widthIn(max = 680.dp),
@@ -160,6 +173,36 @@ fun SubjectLevelsScreen(
                     )
                 }
 
+                item {
+                    val cleared = progressList.count { it.subjectName == subject.name && it.bestStars >= 2 }
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = subject.containerColor
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(text = "🎁", fontSize = 26.sp)
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Lulus $cleared dari ${DifficultyTier.MAX_LEVEL} jenjang",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = subject.accentColor
+                                )
+                                Text(
+                                    text = "Setiap jenjang berisi 15 soal. Lulus = stiker hadiah + koin bonus. Tiap 5 jenjang dapat piala!",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+
                 items(DifficultyTier.entries, key = { it.level }) { tier ->
                     val progress = progressList.firstOrNull {
                         it.subjectName == subject.name && it.tierLevel == tier.level
@@ -167,13 +210,18 @@ fun SubjectLevelsScreen(
                     val isUnlocked = tier == DifficultyTier.LEVEL_1 ||
                         profile.unlockAllLevels ||
                         (progress?.unlocked == true)
+                    val stars = progress?.bestStars ?: 0
 
                     TierChallengeCard(
                         subject = subject,
                         tier = tier,
-                        stars = progress?.bestStars ?: 0,
+                        topic = QuestionGenerator.topicFor(subject, tier.level),
+                        stars = stars,
                         bestScore = progress?.bestScore ?: 0,
                         isUnlocked = isUnlocked,
+                        rewardEmoji = Rewards.stickerFor(subject, tier.level).emoji,
+                        rewardEarned = stars >= 2,
+                        trophyEmoji = Rewards.trophyFor(subject, tier.level)?.emoji,
                         onClick = { onStartTier(tier) }
                     )
                 }
@@ -248,9 +296,13 @@ private fun FlashCardTile(
 private fun TierChallengeCard(
     subject: Subject,
     tier: DifficultyTier,
+    topic: String,
     stars: Int,
     bestScore: Int,
     isUnlocked: Boolean,
+    rewardEmoji: String,
+    rewardEarned: Boolean,
+    trophyEmoji: String?,
     onClick: () -> Unit
 ) {
     BouncyCard(
@@ -308,9 +360,22 @@ private fun TierChallengeCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = if (isUnlocked) tier.description else "Raih minimal 2 bintang di jenjang sebelumnya untuk membuka!",
+                    text = topic,
                     style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Text(
+                    text = if (isUnlocked) tier.description else "Raih minimal 2 bintang di jenjang sebelumnya untuk membuka!",
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = if (rewardEarned) "Hadiah didapat: $rewardEmoji${trophyEmoji ?: ""}"
+                    else "Hadiah: 🎁 stiker${if (trophyEmoji != null) " + 🏆 piala" else ""}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (rewardEarned) subject.accentColor else MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (isUnlocked) {
                     Spacer(modifier = Modifier.height(8.dp))

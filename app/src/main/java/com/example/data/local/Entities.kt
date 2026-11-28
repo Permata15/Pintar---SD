@@ -41,3 +41,11 @@ data class QuizSessionEntity(
     val timestampMillis: Long,
     val epochDay: Long
 )
+
+@Entity(tableName = "game_scores")
+data class GameScoreEntity(
+    @PrimaryKey val gameId: String,
+    val bestScore: Int = 0,
+    val playCount: Int = 0,
+    val totalStars: Int = 0
+)

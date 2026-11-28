@@ -1,10 +1,12 @@
 package com.example.data
 
 import com.example.data.local.ChildProfileEntity
+import com.example.data.local.GameScoreEntity
 import com.example.data.local.PintarDao
 import com.example.data.local.QuizSessionEntity
 import com.example.data.local.SubjectProgressEntity
 import com.example.domain.DifficultyTier
+import com.example.domain.Rewards
 import com.example.domain.Subject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -16,6 +18,12 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.util.Calendar
 import kotlin.math.roundToInt
+
+data class QuizCompletionOutcome(
+    val unlockedNextTier: Boolean,
+    val firstClear: Boolean,
+    val bonusPoints: Int
+)
 
 data class BadgeItem(
     val id: String,
@@ -110,7 +118,9 @@ class LearningRepository(private val dao: PintarDao) {
             .flatMapLatest { day -> dao.observeQuestionsAnsweredOnDay(day) }
 
     val badgesFlow: Flow<List<BadgeItem>> =
-        combine(profileFlow, allProgressFlow, dao.observeRecentSessions()) { profile, progress, sessions ->
+        combine(profileFlow, allProgressFlow, dao.observeRecentSessions(), dao.observeGameScores()) { profile, progress, sessions, games ->
+            val levelsCleared = progress.count { it.bestStars >= 2 }
+            val gamesPlayed = games.sumOf { it.playCount }
             val totalCorrectAll = progress.sumOf { it.totalCorrect }
             val mathCorrect = progress.filter { it.subjectName == Subject.MATH.name }.sumOf { it.totalCorrect }
             val indoCorrect = progress.filter { it.subjectName == Subject.INDONESIAN.name }.sumOf { it.totalCorrect }
@@ -202,6 +212,46 @@ class LearningRepository(private val dao: PintarDao) {
                     emoji = "🚀",
                     unlocked = totalCorrectAll >= 30,
                     progressText = "${totalCorrectAll.coerceAtMost(30)}/30 benar"
+                ),
+                BadgeItem(
+                    id = "level_10",
+                    title = "Pendaki Jenjang",
+                    description = "Lulus 10 jenjang (min. 2 bintang)",
+                    emoji = "🧗",
+                    unlocked = levelsCleared >= 10,
+                    progressText = "${levelsCleared.coerceAtMost(10)}/10 jenjang"
+                ),
+                BadgeItem(
+                    id = "level_50",
+                    title = "Penjelajah Ilmu",
+                    description = "Lulus 50 jenjang dari semua mapel",
+                    emoji = "🗺️",
+                    unlocked = levelsCleared >= 50,
+                    progressText = "${levelsCleared.coerceAtMost(50)}/50 jenjang"
+                ),
+                BadgeItem(
+                    id = "level_125",
+                    title = "Juara Pintar SD",
+                    description = "Lulus seluruh 125 jenjang",
+                    emoji = "👑",
+                    unlocked = levelsCleared >= 125,
+                    progressText = "${levelsCleared.coerceAtMost(125)}/125 jenjang"
+                ),
+                BadgeItem(
+                    id = "gamer_10",
+                    title = "Pemain Cerdas",
+                    description = "Mainkan game edukasi 10 kali",
+                    emoji = "🎮",
+                    unlocked = gamesPlayed >= 10,
+                    progressText = "${gamesPlayed.coerceAtMost(10)}/10 main"
+                ),
+                BadgeItem(
+                    id = "point_1000",
+                    title = "Sultan Poin",
+                    description = "Kumpulkan 1.000 Poin Bintang",
+                    emoji = "💰",
+                    unlocked = profile.totalPoints >= 1000,
+                    progressText = "${profile.totalPoints.coerceAtMost(1000)}/1000 poin"
                 )
             )
         }
@@ -278,23 +328,8 @@ class LearningRepository(private val dao: PintarDao) {
         totalCount: Int,
         pointsEarned: Int,
         durationSeconds: Int
-    ): Boolean {
+    ): QuizCompletionOutcome {
         ensureInitialized()
-        val today = currentEpochDay()
-        val profile = dao.getProfileOnce() ?: ChildProfileEntity()
-        val newStreak = when {
-            profile.lastPlayedEpochDay == today -> profile.currentStreak.coerceAtLeast(1)
-            profile.lastPlayedEpochDay == today - 1L -> profile.currentStreak + 1
-            else -> 1
-        }
-        dao.upsertProfile(
-            profile.copy(
-                totalPoints = profile.totalPoints + pointsEarned,
-                currentStreak = newStreak,
-                lastPlayedEpochDay = today
-            )
-        )
-
         val ratio = if (totalCount > 0) correctCount.toFloat() / totalCount else 0f
         val earnedStars = when {
             ratio >= 0.83f -> 3
@@ -310,6 +345,23 @@ class LearningRepository(private val dao: PintarDao) {
             tierLevel = tier.level,
             unlocked = true
         )
+        val firstClear = existing.bestStars < 2 && earnedStars >= 2
+        val bonus = if (firstClear) Rewards.firstClearBonus(tier.level) else 0
+
+        val today = currentEpochDay()
+        val profile = dao.getProfileOnce() ?: ChildProfileEntity()
+        val newStreak = when {
+            profile.lastPlayedEpochDay == today -> profile.currentStreak.coerceAtLeast(1)
+            profile.lastPlayedEpochDay == today - 1L -> profile.currentStreak + 1
+            else -> 1
+        }
+        dao.upsertProfile(
+            profile.copy(
+                totalPoints = profile.totalPoints + pointsEarned + bonus,
+                currentStreak = newStreak,
+                lastPlayedEpochDay = today
+            )
+        )
         dao.upsertProgress(
             existing.copy(
                 bestStars = maxOf(existing.bestStars, earnedStars),
@@ -322,7 +374,7 @@ class LearningRepository(private val dao: PintarDao) {
         )
 
         var unlockedNextTier = false
-        if (earnedStars >= 2 && tier.level < DifficultyTier.LEVEL_3.level) {
+        if (earnedStars >= 2 && tier.level < DifficultyTier.MAX_LEVEL) {
             val nextTier = DifficultyTier.fromLevel(tier.level + 1)
             val nextId = progressId(subject, nextTier)
             val nextExisting = dao.getProgressOnce(nextId) ?: SubjectProgressEntity(
@@ -350,7 +402,30 @@ class LearningRepository(private val dao: PintarDao) {
             )
         )
 
-        return unlockedNextTier
+        return QuizCompletionOutcome(
+            unlockedNextTier = unlockedNextTier,
+            firstClear = firstClear,
+            bonusPoints = bonus
+        )
+    }
+
+    val gameScoresFlow: Flow<List<GameScoreEntity>> = dao.observeGameScores()
+
+    /** Mencatat hasil game dan menambah poin ke profil anak. */
+    suspend fun recordGameResult(gameId: String, score: Int, stars: Int, pointsEarned: Int) {
+        ensureInitialized()
+        val existing = dao.getGameScoreOnce(gameId) ?: GameScoreEntity(gameId = gameId)
+        dao.upsertGameScore(
+            existing.copy(
+                bestScore = maxOf(existing.bestScore, score),
+                playCount = existing.playCount + 1,
+                totalStars = existing.totalStars + stars
+            )
+        )
+        if (pointsEarned > 0) {
+            val p = dao.getProfileOnce() ?: ChildProfileEntity()
+            dao.upsertProfile(p.copy(totalPoints = p.totalPoints + pointsEarned))
+        }
     }
 
     suspend fun toggleAutoRead() {
@@ -390,6 +465,7 @@ class LearningRepository(private val dao: PintarDao) {
         dao.clearSessions()
         dao.clearProgress()
         dao.clearProfile()
+        dao.clearGameScores()
         ensureInitialized()
     }
 

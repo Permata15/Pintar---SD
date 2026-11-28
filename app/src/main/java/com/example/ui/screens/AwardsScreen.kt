@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,6 +43,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.BadgeItem
 import com.example.data.local.ChildProfileEntity
+import com.example.data.local.SubjectProgressEntity
+import com.example.domain.DifficultyTier
+import com.example.domain.Rewards
+import com.example.domain.Subject
 import com.example.ui.theme.SkyPrimary
 import com.example.ui.theme.SuccessGreen
 import com.example.ui.theme.SunnyAmber
@@ -49,11 +55,14 @@ import com.example.ui.theme.SunnyAmber
 fun AwardsScreen(
     profile: ChildProfileEntity,
     badges: List<BadgeItem>,
+    allProgress: List<SubjectProgressEntity> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     val unlockedCount = badges.count { it.unlocked }
     val rankTitle = when {
-        profile.totalPoints >= 500 -> "Profesor Cilik"
+        profile.totalPoints >= 5000 -> "Maha Juara Pintar"
+        profile.totalPoints >= 2000 -> "Profesor Cilik"
+        profile.totalPoints >= 500 -> "Bintang Kelas"
         profile.totalPoints >= 250 -> "Juara Bintang"
         profile.totalPoints >= 100 -> "Penjelajah Pintar"
         else -> "Tunas Ceria"
@@ -144,8 +153,21 @@ fun AwardsScreen(
             }
 
             item {
+                val totalStickers = allProgress.count { it.bestStars >= 2 }
                 Text(
-                    text = "Stiker Prestasi",
+                    text = "Album Stiker Hadiah ($totalStickers/${Subject.entries.size * DifficultyTier.MAX_LEVEL})",
+                    style = MaterialTheme.typography.titleLarge,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            }
+
+            items(Subject.entries, key = { "album_${it.name}" }) { subject ->
+                StickerAlbumCard(subject = subject, progress = allProgress.filter { it.subjectName == subject.name })
+            }
+
+            item {
+                Text(
+                    text = "Lencana Prestasi",
                     style = MaterialTheme.typography.titleLarge,
                     modifier = Modifier.padding(top = 4.dp)
                 )
@@ -169,6 +191,75 @@ fun AwardsScreen(
             }
 
             item { Spacer(modifier = Modifier.height(8.dp)) }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun StickerAlbumCard(subject: Subject, progress: List<SubjectProgressEntity>) {
+    val earnedLevels = progress.filter { it.bestStars >= 2 }.map { it.tierLevel }.toSet()
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.5.dp, subject.accentColor.copy(alpha = 0.35f)),
+        shadowElevation = 2.dp
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(text = subject.emoji, fontSize = 22.sp)
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = subject.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = subject.accentColor,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${earnedLevels.size}/${DifficultyTier.MAX_LEVEL}",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = subject.accentColor
+                )
+            }
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Rewards.allStickers(subject).forEachIndexed { idx, sticker ->
+                    val earned = (idx + 1) in earnedLevels
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(if (earned) subject.containerColor else MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (earned) sticker.emoji else "${idx + 1}",
+                            fontSize = if (earned) 22.sp else 12.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.alpha(if (earned) 1f else 0.6f)
+                        )
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Rewards.allTrophies(subject).forEach { trophy ->
+                    val earned = trophy.level in earnedLevels
+                    Text(
+                        text = if (earned) trophy.emoji else "🔒",
+                        fontSize = 22.sp,
+                        modifier = Modifier.alpha(if (earned) 1f else 0.4f)
+                    )
+                }
+                Spacer(modifier = Modifier.weight(1f))
+                Text(
+                    text = "Piala tiap 5 jenjang",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

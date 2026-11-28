@@ -662,6 +662,17 @@ private fun QuizResultView(
                 }
             }
 
+            if (result.sticker != null) {
+                RewardCard(result = result)
+            } else if (result.starsEarned < 2) {
+                Text(
+                    text = "Raih minimal 2 bintang (8 jawaban benar) untuk mendapat stiker hadiah 🎁",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
@@ -716,6 +727,57 @@ private fun QuizResultView(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RewardCard(result: QuizResultSummary) {
+    val pop = remember { Animatable(0.3f) }
+    LaunchedEffect(result.sticker) {
+        pop.animateTo(1f, spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessLow))
+    }
+    val sticker = result.sticker ?: return
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = SuccessGreenContainer,
+        border = BorderStroke(2.dp, SuccessGreen)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text("🎁 HADIAH BARU!", style = MaterialTheme.typography.titleLarge, color = SuccessGreen)
+            Text(text = sticker.emoji, fontSize = (64 * pop.value).sp)
+            Text(
+                text = "Stiker \"${sticker.name}\"",
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center
+            )
+            result.trophy?.let { trophy ->
+                Text(
+                    text = "${trophy.emoji} ${trophy.name}!",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center
+                )
+            }
+            if (result.bonusPoints > 0) {
+                Text(
+                    text = "+${result.bonusPoints} koin bonus 🪙",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SuccessGreen
+                )
+            }
+            Text(
+                text = "Lihat koleksimu di menu Lencana",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

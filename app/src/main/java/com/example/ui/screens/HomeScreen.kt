@@ -417,9 +417,9 @@ private fun SubjectCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    StarRatingRow(stars = (starsEarned / 3).coerceIn(0, 3), starSize = 18.dp)
+                    StarRatingRow(stars = (starsEarned * 3 / maxStars.coerceAtLeast(1)).coerceIn(0, 3), starSize = 18.dp)
                     Text(
-                        text = "$starsEarned/$maxStars ⭐ • ${highestTier.badgeEmoji} Jenjang ${highestTier.level}",
+                        text = "$starsEarned/$maxStars ⭐ • ${highestTier.badgeEmoji} Jenjang ${highestTier.level}/${DifficultyTier.MAX_LEVEL}",
                         style = MaterialTheme.typography.labelMedium,
                         color = subject.accentColor,
                         fontWeight = FontWeight.Bold

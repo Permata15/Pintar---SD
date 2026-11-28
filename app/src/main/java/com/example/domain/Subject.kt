@@ -75,41 +75,50 @@ enum class Subject(
     )
 }
 
-enum class DifficultyTier(
-    val level: Int,
-    val title: String,
-    val ageLabel: String,
-    val description: String,
-    val pointsPerCorrect: Int,
+/**
+ * Jenjang belajar 1..25. Setiap jenjang berisi 15 soal.
+ * Dibuat sebagai class (bukan enum) agar jumlah jenjang mudah diatur.
+ */
+class DifficultyTier private constructor(val level: Int) {
+
+    private val bandIndex: Int get() = (level - 1) / 5   // 0..4
+
+    val bandName: String
+        get() = listOf("Pemula", "Penjelajah", "Mahir", "Jagoan", "Juara").getOrElse(bandIndex) { "Juara" }
+
+    val title: String get() = "Jenjang $level: $bandName"
+
+    val ageLabel: String
+        get() = listOf(
+            "Awal Kelas 1", "Kelas 1 Semester 1", "Kelas 1 Tengah",
+            "Kelas 1 Semester 2", "Tantangan Bintang"
+        ).getOrElse(bandIndex) { "Tantangan Bintang" }
+
+    val description: String
+        get() = "15 soal seru • raih 2 bintang untuk membuka jenjang berikutnya"
+
+    val pointsPerCorrect: Int get() = 10 + bandIndex * 2
+
     val badgeEmoji: String
-) {
-    LEVEL_1(
-        level = 1,
-        title = "Jenjang 1: Pemula",
-        ageLabel = "Awal Kelas 1 (6-7 Thn)",
-        description = "Pengenalan dasar dengan bantuan visual & suara",
-        pointsPerCorrect = 10,
-        badgeEmoji = "🌱"
-    ),
-    LEVEL_2(
-        level = 2,
-        title = "Jenjang 2: Mahir",
-        ageLabel = "Kelas 1 Menengah",
-        description = "Latihan kata, berhitung hingga 20 & kebiasaan baik",
-        pointsPerCorrect = 15,
-        badgeEmoji = "🚀"
-    ),
-    LEVEL_3(
-        level = 3,
-        title = "Jenjang 3: Juara",
-        ageLabel = "Tantangan Bintang",
-        description = "Soal cerita, kalimat lengkap & penerapan sehari-hari",
-        pointsPerCorrect = 20,
-        badgeEmoji = "👑"
-    );
+        get() = listOf("🌱", "🌿", "🚀", "⚡", "👑").getOrElse(bandIndex) { "👑" }
+
+    val isMilestone: Boolean get() = level % 5 == 0
+
+    override fun equals(other: Any?): Boolean = other is DifficultyTier && other.level == level
+    override fun hashCode(): Int = level
+    override fun toString(): String = "Jenjang $level"
 
     companion object {
-        fun fromLevel(level: Int): DifficultyTier =
-            entries.firstOrNull { it.level == level } ?: LEVEL_1
+        const val MAX_LEVEL = 25
+        const val QUESTIONS_PER_LEVEL = 15
+
+        val entries: List<DifficultyTier> = (1..MAX_LEVEL).map { DifficultyTier(it) }
+
+        val LEVEL_1: DifficultyTier = entries[0]
+        val LEVEL_2: DifficultyTier = entries[1]
+        val LEVEL_3: DifficultyTier = entries[2]
+        val LAST: DifficultyTier = entries[MAX_LEVEL - 1]
+
+        fun fromLevel(level: Int): DifficultyTier = entries[level.coerceIn(1, MAX_LEVEL) - 1]
     }
 }

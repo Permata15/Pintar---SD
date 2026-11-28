@@ -49,4 +49,16 @@ interface PintarDao {
 
     @Query("DELETE FROM child_profile")
     suspend fun clearProfile()
+
+    @Query("SELECT * FROM game_scores")
+    fun observeGameScores(): Flow<List<GameScoreEntity>>
+
+    @Query("SELECT * FROM game_scores WHERE gameId = :gameId")
+    suspend fun getGameScoreOnce(gameId: String): GameScoreEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertGameScore(score: GameScoreEntity)
+
+    @Query("DELETE FROM game_scores")
+    suspend fun clearGameScores()
 }

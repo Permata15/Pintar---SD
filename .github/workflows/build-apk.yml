@@ -32,8 +32,20 @@ jobs:
       - name: Resolve plugin versions
         run: python3 ci/resolve_versions.py && cat gradle/libs.versions.toml | head -20
 
+      - name: Test question generator
+        run: gradle :app:testDebugUnitTest --tests 'com.example.ExampleUnitTest' --no-configuration-cache
+
+      - name: Upload question dump
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: question-dump
+          path: |
+            app/build/question-dump.txt
+            app/build/reports/tests/
+
       - name: Build debug APK
-        run: gradle :app:assembleDebug --stacktrace --no-configuration-cache --refresh-dependencies
+        run: gradle :app:assembleDebug --stacktrace --no-configuration-cache
 
       - name: Rename APK
         run: |

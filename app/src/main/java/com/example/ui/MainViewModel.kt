@@ -10,7 +10,11 @@ import com.example.data.ParentReportSummary
 import com.example.data.local.ChildProfileEntity
 import com.example.data.local.PintarDatabase
 import com.example.data.local.SubjectProgressEntity
+import com.example.data.local.GameScoreEntity
 import com.example.domain.CurriculumRepository
+import com.example.domain.MilestoneTrophy
+import com.example.domain.RewardSticker
+import com.example.domain.Rewards
 import com.example.domain.DifficultyTier
 import com.example.domain.FlashCardItem
 import com.example.domain.QuizOption
@@ -20,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,7 +38,11 @@ data class QuizResultSummary(
     val pointsEarned: Int,
     val starsEarned: Int,
     val durationSeconds: Int,
-    val unlockedNextTier: Boolean
+    val unlockedNextTier: Boolean,
+    val firstClear: Boolean = false,
+    val bonusPoints: Int = 0,
+    val sticker: RewardSticker? = null,
+    val trophy: MilestoneTrophy? = null
 )
 
 data class QuizUiState(
@@ -104,6 +113,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     val isSpeaking: StateFlow<Boolean> = voiceCoach.isSpeaking
+
+    val gameScores: StateFlow<Map<String, GameScoreEntity>> = repository.gameScoresFlow
+        .map { list -> list.associateBy { it.gameId } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+
+    /** Dipanggil saat sebuah game selesai. */
+    fun recordGameResult(gameId: String, score: Int, stars: Int) {
+        val points = score * 2 + stars * 5
+        if (stars > 0) voiceCoach.playFanfare(profile.value.soundEffectsEnabled)
+        viewModelScope.launch { repository.recordGameResult(gameId, score, stars, points) }
+    }
+
+    fun playCorrect() = voiceCoach.playCorrectChime(profile.value.soundEffectsEnabled)
+    fun playWrong() = voiceCoach.playWrongChime(profile.value.soundEffectsEnabled)
+    fun speak(text: String, localeTag: String = "id-ID", fallback: String? = null) =
+        voiceCoach.speak(text, localeTag, fallback)
 
     private val _quizState = MutableStateFlow(QuizUiState())
     val quizState: StateFlow<QuizUiState> = _quizState.asStateFlow()
@@ -252,7 +277,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         voiceCoach.playFanfare(profile.value.soundEffectsEnabled)
 
         viewModelScope.launch {
-            val unlockedNext = repository.recordQuizCompletion(
+            val outcome = repository.recordQuizCompletion(
                 subject = current.subject,
                 tier = current.tier,
                 correctCount = current.correctCount,
@@ -272,7 +297,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         pointsEarned = current.earnedPoints,
                         starsEarned = stars,
                         durationSeconds = durationSec,
-                        unlockedNextTier = unlockedNext
+                        unlockedNextTier = outcome.unlockedNextTier,
+                        firstClear = outcome.firstClear,
+                        bonusPoints = outcome.bonusPoints,
+                        sticker = if (outcome.firstClear) Rewards.stickerFor(current.subject, current.tier.level) else null,
+                        trophy = if (outcome.firstClear) Rewards.trophyFor(current.subject, current.tier.level) else null
                     )
                 )
             }

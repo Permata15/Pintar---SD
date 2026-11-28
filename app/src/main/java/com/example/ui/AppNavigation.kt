@@ -9,9 +9,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.School
+import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -34,6 +36,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.domain.DifficultyTier
 import com.example.domain.Subject
+import com.example.ui.games.GameCatalog
+import com.example.ui.games.GameHostScreen
+import com.example.ui.games.GamesHubScreen
 import com.example.ui.screens.AwardsScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ParentDashboardScreen
@@ -45,6 +50,8 @@ const val ROUTE_AWARDS = "awards"
 const val ROUTE_PARENT = "parent"
 const val ROUTE_SUBJECT_LEVELS = "subject/{subjectName}"
 const val ROUTE_QUIZ = "quiz/{subjectName}/{tierLevel}"
+const val ROUTE_GAMES = "games"
+const val ROUTE_GAME_PLAY = "game/{gameId}"
 
 private data class BottomTabItem(
     val route: String,
@@ -70,6 +77,7 @@ fun PintarSdApp(
     val quizState by mainViewModel.quizState.collectAsStateWithLifecycle()
     val isSpeaking by mainViewModel.isSpeaking.collectAsStateWithLifecycle()
     val parentGate by mainViewModel.parentGate.collectAsStateWithLifecycle()
+    val gameScores by mainViewModel.gameScores.collectAsStateWithLifecycle()
 
     val tabs = listOf(
         BottomTabItem(
@@ -78,6 +86,13 @@ fun PintarSdApp(
             selectedIcon = Icons.Rounded.School,
             unselectedIcon = Icons.Outlined.School,
             testTag = "nav_tab_learn"
+        ),
+        BottomTabItem(
+            route = ROUTE_GAMES,
+            label = "Main",
+            selectedIcon = Icons.Rounded.SportsEsports,
+            unselectedIcon = Icons.Outlined.SportsEsports,
+            testTag = "nav_tab_games"
         ),
         BottomTabItem(
             route = ROUTE_AWARDS,
@@ -95,7 +110,7 @@ fun PintarSdApp(
         )
     )
 
-    val showBottomBar = currentRoute in setOf(ROUTE_HOME, ROUTE_AWARDS, ROUTE_PARENT)
+    val showBottomBar = currentRoute in setOf(ROUTE_HOME, ROUTE_GAMES, ROUTE_AWARDS, ROUTE_PARENT)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -162,7 +177,35 @@ fun PintarSdApp(
             composable(ROUTE_AWARDS) {
                 AwardsScreen(
                     profile = profile,
-                    badges = badges
+                    badges = badges,
+                    allProgress = allProgress
+                )
+            }
+
+            composable(ROUTE_GAMES) {
+                GamesHubScreen(
+                    scores = gameScores,
+                    onOpenGame = { game ->
+                        mainViewModel.stopAudio()
+                        navController.navigate("game/${game.id}")
+                    }
+                )
+            }
+
+            composable(
+                route = ROUTE_GAME_PLAY,
+                arguments = listOf(navArgument("gameId") { type = NavType.StringType })
+            ) { entry ->
+                val gameId = entry.arguments?.getString("gameId") ?: GameCatalog.all.first().id
+                GameHostScreen(
+                    gameId = gameId,
+                    bestScore = gameScores[gameId]?.bestScore ?: 0,
+                    onCorrect = { mainViewModel.playCorrect() },
+                    onWrong = { mainViewModel.playWrong() },
+                    onSpeak = { text, locale -> mainViewModel.speak(text, locale) },
+                    onFinish = { id, score, stars -> mainViewModel.recordGameResult(id, score, stars) },
+                    onStopAudio = { mainViewModel.stopAudio() },
+                    onExit = { navController.popBackStack() }
                 )
             }
 

@@ -2,17 +2,39 @@ package com.example.domain
 
 object CurriculumRepository {
 
-    private val allQuestions: List<QuizQuestion> =
-        CurriculumMathAndPkn.mathQuestions +
+    /** Soal buatan tangan (versi awal) disebar ke jenjang 1-6, 9-14 dan 17-22 sebagai soal spesial. */
+    private val handcraftedByLevel: Map<String, List<QuizQuestion>> by lazy {
+        val all = CurriculumMathAndPkn.mathQuestions +
             CurriculumLanguages.indonesianQuestions +
             CurriculumLanguages.englishQuestions +
             CurriculumLanguages.arabicQuestions +
             CurriculumMathAndPkn.pknQuestions
+        val result = HashMap<String, MutableList<QuizQuestion>>()
+        all.groupBy { it.subject to it.tier.level }.forEach { (key, list) ->
+            val (subject, oldTier) = key
+            list.forEachIndexed { idx, q ->
+                val newLevel = (oldTier - 1) * 8 + 1 + idx
+                if (newLevel <= DifficultyTier.MAX_LEVEL) {
+                    val tier = DifficultyTier.fromLevel(newLevel)
+                    result.getOrPut("${subject.name}_$newLevel") { mutableListOf() }.add(q.copy(tier = tier))
+                }
+            }
+        }
+        result
+    }
+
+    /** Semua 15 soal (tetap) untuk satu jenjang. */
+    fun getLevelQuestions(subject: Subject, tier: DifficultyTier): List<QuizQuestion> {
+        val special = handcraftedByLevel["${subject.name}_${tier.level}"].orEmpty()
+        val generated = QuestionGenerator.generate(subject, tier.level)
+        val specialPrompts = special.map { it.prompt }.toSet()
+        return (special + generated.filter { it.prompt !in specialPrompts })
+            .take(DifficultyTier.QUESTIONS_PER_LEVEL)
+    }
 
     fun getQuizSession(subject: Subject, tier: DifficultyTier): List<QuizQuestion> {
-        val matching = allQuestions.filter { it.subject == subject && it.tier == tier }
-        return matching.shuffled().take(6).map { question ->
-            // Shuffle options while preserving correctIndex accurately
+        return getLevelQuestions(subject, tier).shuffled().map { question ->
+            // Acak pilihan jawaban sambil menjaga indeks jawaban benar
             val indexed = question.options.mapIndexed { idx, opt -> idx to opt }.shuffled()
             val newCorrectIndex = indexed.indexOfFirst { it.first == question.correctIndex }
             question.copy(
