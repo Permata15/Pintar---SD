@@ -5,6 +5,9 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.audio.VoiceCoachManager
 import com.example.data.BadgeItem
+import com.example.data.ai.AiSettings
+import com.example.data.ai.ChatMessage
+import com.example.data.ai.KidAiClient
 import com.example.data.LearningRepository
 import com.example.data.ParentReportSummary
 import com.example.data.local.ChildProfileEntity
@@ -124,6 +127,130 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         if (stars > 0) voiceCoach.playFanfare(profile.value.soundEffectsEnabled)
         viewModelScope.launch { repository.recordGameResult(gameId, score, stars, points) }
     }
+
+    // ---------------- Kak Pintar AI ----------------
+    data class AiConfigState(
+        val apiKey: String,
+        val model: String,
+        val dailyLimit: Int,
+        val enabled: Boolean,
+        val usedToday: Int,
+        val testStatus: String = ""
+    ) {
+        val isReady: Boolean get() = enabled && apiKey.length > 20
+    }
+
+    private val aiSettings = AiSettings(application)
+    private val _aiConfig = MutableStateFlow(readAiConfig())
+    val aiConfig: StateFlow<AiConfigState> = _aiConfig.asStateFlow()
+
+    private fun readAiConfig(status: String = "") = AiConfigState(
+        apiKey = aiSettings.apiKey,
+        model = aiSettings.model,
+        dailyLimit = aiSettings.dailyLimit,
+        enabled = aiSettings.enabled,
+        usedToday = aiSettings.usedToday(),
+        testStatus = status
+    )
+
+    private val greeting = ChatMessage(
+        fromChild = false,
+        text = "Halo! Aku Kak Pintar 🦉 Kamu boleh bertanya apa saja: soal latihan, hewan, planet, bahasa Inggris, bahasa Jerman, atau doa sehari-hari. Ketuk tombol mikrofon merah untuk bicara ya!"
+    )
+    private val _chat = MutableStateFlow(listOf(greeting))
+    val chat: StateFlow<List<ChatMessage>> = _chat.asStateFlow()
+    private val _aiThinking = MutableStateFlow(false)
+    val aiThinking: StateFlow<Boolean> = _aiThinking.asStateFlow()
+    private val _chatAutoRead = MutableStateFlow(true)
+    val chatAutoRead: StateFlow<Boolean> = _chatAutoRead.asStateFlow()
+
+    fun toggleChatAutoRead() {
+        _chatAutoRead.value = !_chatAutoRead.value
+        if (!_chatAutoRead.value) voiceCoach.stopSpeaking()
+    }
+
+    fun clearChat() {
+        voiceCoach.stopSpeaking()
+        _chat.value = listOf(greeting)
+    }
+
+    fun saveAiSettings(key: String, model: String, limit: Int, enabled: Boolean) {
+        aiSettings.apiKey = key
+        aiSettings.model = model
+        aiSettings.dailyLimit = limit
+        aiSettings.enabled = enabled
+        _aiConfig.value = readAiConfig("✅ Pengaturan tersimpan.")
+    }
+
+    fun testAiConnection() {
+        val key = aiSettings.apiKey
+        if (key.length <= 20) {
+            _aiConfig.value = readAiConfig("⚠️ Masukkan kunci API terlebih dahulu.")
+            return
+        }
+        _aiConfig.value = readAiConfig("⏳ Menguji koneksi…")
+        viewModelScope.launch {
+            val status = try {
+                val reply = KidAiClient.ask(listOf(ChatMessage(true, "Halo Kak Pintar, sapa aku dalam satu kalimat.")), key, aiSettings.model, profile.value.childName)
+                "✅ Berhasil! Kak Pintar menjawab: \"${reply.take(80)}\""
+            } catch (e: KidAiClient.AiException) {
+                "❌ ${e.friendly}"
+            }
+            _aiConfig.value = readAiConfig(status)
+        }
+    }
+
+    fun sendChat(raw: String) {
+        val text = raw.trim()
+        if (text.isEmpty() || _aiThinking.value) return
+        voiceCoach.stopSpeaking()
+        val history = _chat.value + ChatMessage(true, text)
+        _chat.value = history
+        val cfg = readAiConfig()
+        when {
+            !cfg.enabled || cfg.apiKey.length <= 20 -> {
+                _chat.value = history + ChatMessage(false, "Kak Pintar belum diaktifkan. Minta ayah atau ibu memasang kunci AI di menu Orang Tua ya 🔑", isError = true)
+                return
+            }
+            cfg.usedToday >= cfg.dailyLimit -> {
+                _chat.value = history + ChatMessage(false, "Wah, hari ini kamu sudah banyak bertanya! Kak Pintar istirahat dulu ya. Besok kita ngobrol lagi 😴", isError = true)
+                return
+            }
+        }
+        _aiThinking.value = true
+        viewModelScope.launch {
+            try {
+                val reply = KidAiClient.ask(history.drop(1), cfg.apiKey, cfg.model, profile.value.childName)
+                aiSettings.countOne()
+                _chat.value = _chat.value + ChatMessage(false, reply)
+                if (_chatAutoRead.value) voiceCoach.speak(reply, "id-ID")
+            } catch (e: KidAiClient.AiException) {
+                _chat.value = _chat.value + ChatMessage(false, e.friendly, isError = true)
+            } finally {
+                _aiThinking.value = false
+                _aiConfig.value = readAiConfig(_aiConfig.value.testStatus)
+            }
+        }
+    }
+
+    /** Dari layar kuis: tanyakan soal yang sedang dikerjakan ke Kak Pintar. */
+    fun askAboutQuestion(question: QuizQuestion) {
+        val options = question.options.joinToString(", ") { it.text }
+        val correct = question.options.getOrNull(question.correctIndex)?.text.orEmpty()
+        val shown = buildString {
+            append(question.prompt.replace("\n", " "))
+            question.arabicDisplay?.let { append(" ($it)") }
+            if (question.visualGroup1Count > 0 && question.visualGroup1Emoji != null) {
+                append(" [gambar: ${question.visualGroup1Count} ${question.visualGroup1Emoji}")
+                if (question.visualGroup2Count > 0) append(" ${question.visualOperator ?: ""} ${question.visualGroup2Count} ${question.visualGroup2Emoji}")
+                append("]")
+            }
+        }
+        sendChat("Kak, aku mau tanya soal ${question.subject.title}: \"$shown\" Pilihannya: $options. Jawaban yang benar \"$correct\". Kenapa jawabannya itu? Tolong jelaskan dengan mudah ya.")
+    }
+
+    fun speakSegments(segments: List<VoiceCoachManager.Segment>) = voiceCoach.speakSegments(segments)
+    fun playPop() = voiceCoach.playPop(profile.value.soundEffectsEnabled)
 
     fun playCorrect() = voiceCoach.playCorrectChime(profile.value.soundEffectsEnabled)
     fun playWrong() = voiceCoach.playWrongChime(profile.value.soundEffectsEnabled)

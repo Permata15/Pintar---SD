@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.GermanBank
+import com.example.domain.IslamBank
 import com.example.domain.WordBank
 import kotlinx.coroutines.delay
 
@@ -48,7 +50,18 @@ private data class MemoryCard(
 private fun buildDeck(mode: String): List<MemoryCard> {
     val pairs = 6
     val cards = mutableListOf<MemoryCard>()
-    if (mode == "ar") {
+    if (mode == "de") {
+        GermanBank.words.filter { it.category in setOf("animal", "food", "thing", "nature", "clothes") }
+            .shuffled().distinctBy { it.emoji }.take(pairs).forEachIndexed { p, w ->
+                cards.add(MemoryCard(0, p, w.emoji, null, true, w.meaning, "id-ID"))
+                cards.add(MemoryCard(0, p, w.word, w.meaning, false, w.word, "de-DE"))
+            }
+    } else if (mode == "pai") {
+        IslamBank.asmaulHusna.shuffled().take(pairs).forEachIndexed { p, (name, meaning) ->
+            cards.add(MemoryCard(0, p, name, null, false, name, "id-ID"))
+            cards.add(MemoryCard(0, p, meaning, null, false, meaning, "id-ID"))
+        }
+    } else if (mode == "ar") {
         WordBank.arabicWords.filter { it.category != "number" }.shuffled().distinctBy { it.emoji }.take(pairs).forEachIndexed { p, w ->
             cards.add(MemoryCard(0, p, w.emoji, w.meaning, true, w.meaning, "id-ID"))
             cards.add(MemoryCard(0, p, w.arabic, w.latin, false, w.arabic, "ar-SA"))
@@ -205,7 +218,7 @@ private fun FlipCard(
                 Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(4.dp)) {
                     Text(
                         text = card.face,
-                        fontSize = if (card.isPicture) 44.sp else if (card.face.length > 7) 17.sp else 24.sp,
+                        fontSize = if (card.isPicture) 44.sp else if (card.face.length > 14) 13.sp else if (card.face.length > 7) 16.sp else 24.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         color = MaterialTheme.colorScheme.onSurface

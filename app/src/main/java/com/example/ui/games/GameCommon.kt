@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.example.domain.Subject
 import com.example.ui.components.StarRatingRow
 
-enum class GameKind { WHACK, BALLOON, MEMORY, WORD_BUILDER }
+enum class GameKind { WHACK, BALLOON, MEMORY, WORD_BUILDER, CATCH, MONSTER }
 
 data class GameInfo(
     val id: String,
@@ -68,7 +68,18 @@ object GameCatalog {
         GameInfo("memory_en", GameKind.MEMORY, "en", "Kartu Pasangan Inggris", "Cocokkan gambar dengan kata bahasa Inggris", "🃏", Subject.ENGLISH, "Kosakata Inggris"),
         GameInfo("memory_ar", GameKind.MEMORY, "ar", "Kartu Pasangan Arab", "Cocokkan gambar dengan kosakata bahasa Arab", "🌙", Subject.ARABIC, "Kosakata Arab"),
         GameInfo("word_id", GameKind.WORD_BUILDER, "id", "Susun Huruf", "Susun huruf menjadi nama benda di gambar", "🔤", Subject.INDONESIAN, "Mengeja kata"),
-        GameInfo("word_en", GameKind.WORD_BUILDER, "en", "Spell It!", "Susun huruf menjadi kata bahasa Inggris", "🔠", Subject.ENGLISH, "English spelling")
+        GameInfo("word_en", GameKind.WORD_BUILDER, "en", "Spell It!", "Susun huruf menjadi kata bahasa Inggris", "🔠", Subject.ENGLISH, "English spelling"),
+        GameInfo("catch_math", GameKind.CATCH, "math", "Tangkap Jawaban", "Geser keranjang, tangkap hasil hitungan yang benar!", "🧺", Subject.MATH, "Tambah & kurang"),
+        GameInfo("catch_en", GameKind.CATCH, "en", "Catch the Word!", "Tangkap kata bahasa Inggris untuk gambar", "🧺", Subject.ENGLISH, "English words"),
+        GameInfo("catch_de", GameKind.CATCH, "de", "Fang die Zahl!", "Tangkap angka dalam bahasa Jerman", "🧺", Subject.GERMAN, "Zahlen 1-20"),
+        GameInfo("monster_id", GameKind.MONSTER, "id", "Monster Lapar", "Beri makan monster sesuai jumlah yang dia minta", "👾", Subject.MATH, "Membilang 1-10"),
+        GameInfo("monster_en", GameKind.MONSTER, "en", "Hungry Monster", "Dengarkan angka bahasa Inggris lalu beri makan monster", "👾", Subject.ENGLISH, "Numbers 1-10"),
+        GameInfo("monster_de", GameKind.MONSTER, "de", "Hungriges Monster", "Dengarkan angka bahasa Jerman lalu beri makan monster", "👾", Subject.GERMAN, "Zahlen 1-10"),
+        GameInfo("balloon_de", GameKind.BALLOON, "de", "Luftballon Deutsch", "Letuskan balon kata bahasa Jerman untuk gambar", "🎈", Subject.GERMAN, "Wörter"),
+        GameInfo("memory_de", GameKind.MEMORY, "de", "Kartu Pasangan Jerman", "Cocokkan gambar dengan kata bahasa Jerman", "🃏", Subject.GERMAN, "Wortschatz"),
+        GameInfo("word_de", GameKind.WORD_BUILDER, "de", "Buchstaben-Spiel", "Susun huruf menjadi kata bahasa Jerman", "🔤", Subject.GERMAN, "Mengeja"),
+        GameInfo("balloon_pai", GameKind.BALLOON, "pai", "Balon Kalimat Thayyibah", "Letuskan balon ucapan yang tepat untuk tiap keadaan", "🤲", Subject.ISLAMIC, "Kalimat thayyibah"),
+        GameInfo("memory_pai", GameKind.MEMORY, "pai", "Pasangan Asmaul Husna", "Cocokkan nama Asmaul Husna dengan artinya", "🌙", Subject.ISLAMIC, "Asmaul Husna")
     )
 
     fun byId(id: String): GameInfo = all.firstOrNull { it.id == id } ?: all.first()
@@ -78,6 +89,7 @@ object GameCatalog {
 class GameCallbacks(
     val onCorrect: () -> Unit,
     val onWrong: () -> Unit,
+    val onTap: () -> Unit,
     val onSpeak: (text: String, locale: String) -> Unit,
     val onFinish: (score: Int, stars: Int) -> Unit,
     val onReplay: () -> Unit,

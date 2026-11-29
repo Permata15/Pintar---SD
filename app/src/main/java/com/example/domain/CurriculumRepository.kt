@@ -75,5 +75,20 @@ object CurriculumRepository {
             FlashCardItem("p3", "🌳 Beringin", "Sila Ke-3", "Persatuan Indonesia", "🇮🇩", "Sila ketiga, Persatuan Indonesia, lambangnya Pohon Beringin", "id-ID"),
             FlashCardItem("p4", "🐂 Banteng", "Sila Ke-4", "Kerakyatan & Musyawarah", "🗣️", "Sila keempat, lambangnya Kepala Banteng", "id-ID")
         )
+        Subject.GERMAN -> listOf(
+            FlashCardItem("g1", "Hallo!", "Halo!", "Sapaan untuk teman", "👋", "Hallo!", "de-DE"),
+            FlashCardItem("g2", "Guten Morgen", "Selamat pagi", "Sapaan di pagi hari", "🌅", "Guten Morgen", "de-DE"),
+            FlashCardItem("g3", "eins • zwei • drei", "Satu • Dua • Tiga", "Angka dalam bahasa Jerman", "🔢", "eins, zwei, drei", "de-DE"),
+            FlashCardItem("g4", "der Hund • die Katze", "Anjing • Kucing", "Hewan dengan artikelnya", "🐶", "der Hund, die Katze", "de-DE"),
+            FlashCardItem("g5", "rot • blau • gelb", "Merah • Biru • Kuning", "Nama warna", "🎨", "rot, blau, gelb", "de-DE"),
+            FlashCardItem("g6", "Danke!", "Terima kasih!", "Ucapan sopan", "💛", "Danke!", "de-DE")
+        )
+        Subject.ISLAMIC -> listOf(
+            FlashCardItem("is1", "بِسْمِ اللّٰهِ", "Bismillāh", "Dengan nama Allah — sebelum memulai sesuatu", "🤲", "بِسْمِ اللّٰهِ", "ar-SA"),
+            FlashCardItem("is2", "اَلْحَمْدُ لِلّٰهِ", "Alḥamdulillāh", "Segala puji bagi Allah", "💚", "اَلْحَمْدُ لِلّٰهِ", "ar-SA"),
+            FlashCardItem("is3", "Rukun Islam 5", "Syahadat • Shalat • Zakat • Puasa • Haji", "Lima rukun Islam", "🕋", "Rukun Islam ada lima: syahadat, shalat, zakat, puasa, dan haji", "id-ID"),
+            FlashCardItem("is4", "Rukun Iman 6", "Allah • Malaikat • Kitab • Rasul • Hari Akhir • Qada Qadar", "Enam rukun iman", "⭐", "Rukun iman ada enam", "id-ID"),
+            FlashCardItem("is5", "Shalat 5 waktu", "Subuh • Zuhur • Asar • Magrib • Isya", "Shalat wajib sehari semalam", "🕌", "Subuh, Zuhur, Asar, Magrib, Isya", "id-ID")
+        )
     }
 }

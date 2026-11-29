@@ -108,6 +108,7 @@ fun QuizScreen(
     onNextQuestion: () -> Unit,
     onPlayAgain: () -> Unit,
     onExitQuiz: () -> Unit,
+    onAskAi: ((QuizQuestion) -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     BackHandler {
@@ -304,6 +305,18 @@ fun QuizScreen(
                                         message = prefix + question.explanation,
                                         accentColor = bannerColor
                                     )
+
+                                    if (onAskAi != null) {
+                                        OutlinedButton(
+                                            onClick = { onAskAi(question) },
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .height(48.dp),
+                                            shape = RoundedCornerShape(16.dp)
+                                        ) {
+                                            Text("🦉 Tanya Kak Pintar tentang soal ini", style = MaterialTheme.typography.titleSmall)
+                                        }
+                                    }
 
                                     Button(
                                         onClick = onNextQuestion,

@@ -10,10 +10,12 @@ import androidx.compose.material.icons.outlined.Assessment
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.rounded.Assessment
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.School
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Forum
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -36,7 +38,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.domain.DifficultyTier
 import com.example.domain.Subject
+import com.example.ui.chat.AiSettingsCard
+import com.example.ui.chat.KidChatScreen
 import com.example.ui.games.GameCatalog
+import com.example.ui.video.VideoPlayerScreen
 import com.example.ui.games.GameHostScreen
 import com.example.ui.games.GamesHubScreen
 import com.example.ui.screens.AwardsScreen
@@ -51,6 +56,8 @@ const val ROUTE_PARENT = "parent"
 const val ROUTE_SUBJECT_LEVELS = "subject/{subjectName}"
 const val ROUTE_QUIZ = "quiz/{subjectName}/{tierLevel}"
 const val ROUTE_GAMES = "games"
+const val ROUTE_CHAT = "chat"
+const val ROUTE_VIDEO = "video/{lessonId}"
 const val ROUTE_GAME_PLAY = "game/{gameId}"
 
 private data class BottomTabItem(
@@ -78,6 +85,17 @@ fun PintarSdApp(
     val isSpeaking by mainViewModel.isSpeaking.collectAsStateWithLifecycle()
     val parentGate by mainViewModel.parentGate.collectAsStateWithLifecycle()
     val gameScores by mainViewModel.gameScores.collectAsStateWithLifecycle()
+    val chatMessages by mainViewModel.chat.collectAsStateWithLifecycle()
+    val aiThinking by mainViewModel.aiThinking.collectAsStateWithLifecycle()
+    val aiConfig by mainViewModel.aiConfig.collectAsStateWithLifecycle()
+    val chatAutoRead by mainViewModel.chatAutoRead.collectAsStateWithLifecycle()
+    val goToTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(ROUTE_HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
 
     val tabs = listOf(
         BottomTabItem(
@@ -95,6 +113,13 @@ fun PintarSdApp(
             testTag = "nav_tab_games"
         ),
         BottomTabItem(
+            route = ROUTE_CHAT,
+            label = "Tanya AI",
+            selectedIcon = Icons.Rounded.Forum,
+            unselectedIcon = Icons.Outlined.Forum,
+            testTag = "nav_tab_chat"
+        ),
+        BottomTabItem(
             route = ROUTE_AWARDS,
             label = "Lencana",
             selectedIcon = Icons.Rounded.EmojiEvents,
@@ -110,7 +135,7 @@ fun PintarSdApp(
         )
     )
 
-    val showBottomBar = currentRoute in setOf(ROUTE_HOME, ROUTE_GAMES, ROUTE_AWARDS, ROUTE_PARENT)
+    val showBottomBar = currentRoute in setOf(ROUTE_HOME, ROUTE_GAMES, ROUTE_CHAT, ROUTE_AWARDS, ROUTE_PARENT)
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -163,6 +188,8 @@ fun PintarSdApp(
         ) {
             composable(ROUTE_HOME) {
                 HomeScreen(
+                    onOpenVideos = { goToTab(ROUTE_GAMES) },
+                    onOpenChat = { goToTab(ROUTE_CHAT) },
                     profile = profile,
                     allProgress = allProgress,
                     todayQuestions = todayQuestions,
@@ -188,7 +215,41 @@ fun PintarSdApp(
                     onOpenGame = { game ->
                         mainViewModel.stopAudio()
                         navController.navigate("game/${game.id}")
+                    },
+                    onOpenVideo = { lesson ->
+                        mainViewModel.stopAudio()
+                        navController.navigate("video/${lesson.id}")
                     }
+                )
+            }
+
+            composable(
+                route = ROUTE_VIDEO,
+                arguments = listOf(navArgument("lessonId") { type = NavType.StringType })
+            ) { entry ->
+                VideoPlayerScreen(
+                    lessonId = entry.arguments?.getString("lessonId").orEmpty(),
+                    isSpeaking = mainViewModel.isSpeaking,
+                    onSpeak = { mainViewModel.speakSegments(it) },
+                    onStop = { mainViewModel.stopAudio() },
+                    onFinished = { mainViewModel.playCorrect() },
+                    onExit = { navController.popBackStack() }
+                )
+            }
+
+            composable(ROUTE_CHAT) {
+                KidChatScreen(
+                    messages = chatMessages,
+                    isThinking = aiThinking,
+                    isConfigured = aiConfig.isReady,
+                    autoRead = chatAutoRead,
+                    usedToday = aiConfig.usedToday,
+                    dailyLimit = aiConfig.dailyLimit,
+                    onSend = { mainViewModel.sendChat(it) },
+                    onSpeak = { mainViewModel.speak(it, "id-ID") },
+                    onToggleAutoRead = { mainViewModel.toggleChatAutoRead() },
+                    onClear = { mainViewModel.clearChat() },
+                    onOpenParent = { goToTab(ROUTE_PARENT) }
                 )
             }
 
@@ -202,6 +263,7 @@ fun PintarSdApp(
                     bestScore = gameScores[gameId]?.bestScore ?: 0,
                     onCorrect = { mainViewModel.playCorrect() },
                     onWrong = { mainViewModel.playWrong() },
+                    onTap = { mainViewModel.playPop() },
                     onSpeak = { text, locale -> mainViewModel.speak(text, locale) },
                     onFinish = { id, score, stars -> mainViewModel.recordGameResult(id, score, stars) },
                     onStopAudio = { mainViewModel.stopAudio() },
@@ -219,6 +281,17 @@ fun PintarSdApp(
                     onUpdateDailyGoal = { mainViewModel.updateDailyGoal(it) },
                     onToggleUnlockAll = { mainViewModel.toggleUnlockAllLevels(it) },
                     onToggleSoundEffects = { mainViewModel.toggleSoundEffects() },
+                    extraSection = {
+                        AiSettingsCard(
+                            apiKey = aiConfig.apiKey,
+                            model = aiConfig.model,
+                            dailyLimit = aiConfig.dailyLimit,
+                            enabled = aiConfig.enabled,
+                            testStatus = aiConfig.testStatus,
+                            onSave = { k, m, l, e -> mainViewModel.saveAiSettings(k, m, l, e) },
+                            onTest = { mainViewModel.testAiConnection() }
+                        )
+                    },
                     onResetProgress = { mainViewModel.resetAllProgress() },
                     onGoToLearn = {
                         navController.navigate(ROUTE_HOME) {
@@ -284,6 +357,11 @@ fun PintarSdApp(
                     onExitQuiz = {
                         mainViewModel.stopAudio()
                         navController.popBackStack()
+                    },
+                    onAskAi = { q ->
+                        mainViewModel.stopAudio()
+                        mainViewModel.askAboutQuestion(q)
+                        navController.navigate(ROUTE_CHAT)
                     }
                 )
             }

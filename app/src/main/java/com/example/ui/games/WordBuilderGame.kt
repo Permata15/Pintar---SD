@@ -32,13 +32,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.GermanBank
 import com.example.domain.WordBank
 import kotlinx.coroutines.delay
 
 private data class SpellWord(val word: String, val emoji: String, val hint: String, val locale: String)
 private data class Tile(val id: Int, val letter: Char, val used: Boolean = false)
 
-private fun pickWords(mode: String): List<SpellWord> = if (mode == "en") {
+private fun pickWords(mode: String): List<SpellWord> = if (mode == "de") {
+    GermanBank.words.filter { it.bare.length in 3..6 && it.category in setOf("animal", "food", "thing", "nature", "body", "clothes") && !it.bare.contains("ß") && !it.bare.contains("-") }
+        .shuffled().take(6).map { SpellWord(it.bare.lowercase(), it.emoji, "${it.word} = ${it.meaning}", "de-DE") }
+} else if (mode == "en") {
     WordBank.englishWords.filter { it.word.length in 3..6 && it.category in setOf("animal", "food", "thing", "nature", "body") }
         .shuffled().take(6).map { SpellWord(it.word, it.emoji, it.meaning, "en-US") }
 } else {
@@ -124,7 +128,7 @@ fun WordBuilderGame(info: GameInfo, bestScore: Int, cb: GameCallbacks) {
         ) {
             Text(text = if (celebrating) "🎉" else current.emoji, fontSize = 88.sp)
             Text(
-                text = if (info.mode == "en") "Arti: ${current.hint}" else "Suku kata: ${current.hint}",
+                text = when (info.mode) { "en" -> "Arti: ${current.hint}"; "de" -> current.hint; else -> "Suku kata: ${current.hint}" },
                 style = MaterialTheme.typography.bodyLarge,
                 color = info.subject.accentColor
             )

@@ -21,6 +21,8 @@ object QuestionGenerator {
             Subject.ENGLISH -> englishTopics
             Subject.ARABIC -> arabicTopics
             Subject.PKN -> pknTopics
+            Subject.GERMAN -> germanTopics
+            Subject.ISLAMIC -> islamTopics
         }
         return list.getOrElse(level - 1) { "Campuran" }
     }
@@ -50,6 +52,8 @@ object QuestionGenerator {
         Subject.ENGLISH -> EngT.forLevel(level)
         Subject.ARABIC -> ArabT.forLevel(level)
         Subject.PKN -> PknT.forLevel(level)
+        Subject.GERMAN -> GermanT.forLevel(level)
+        Subject.ISLAMIC -> IslamT.forLevel(level)
     }
 
     private val mathTopics = listOf(
@@ -82,6 +86,21 @@ object QuestionGenerator {
         "Angka 6-10", "Angka Arab ١ - ١٠", "Keluarga (Al-Usrah)", "Anggota tubuh", "Warna (Al-Alwan)",
         "Hewan (Al-Hayawan)", "Buah-buahan", "Benda di sekolah", "Rumah & alam", "Gambar ke bahasa Arab",
         "Indonesia ke bahasa Arab", "Ungkapan sehari-hari", "Tanwin", "Kosakata campuran", "Juara Bahasa Arab"
+    )
+    private val germanTopics = listOf(
+        "Farben (Warna)", "Zahlen 1-10 (Angka)", "Hallo! (Sapaan)", "Tiere (Hewan)", "Obst & Essen (Makanan)",
+        "Arti kata warna & hewan", "Körper (Anggota tubuh)", "Familie (Keluarga)", "Zahlen 11-20", "Wiederholung 1",
+        "Dinge & Natur (Benda)", "Kleidung (Pakaian)", "Wie viele? (Berapa?)", "Indonesia ke Jerman", "Artikel der/die/das",
+        "Wochentage (Hari)", "Verben (Kata kerja)", "Gegenteile (Lawan kata)", "Monate (Bulan)", "Wiederholung 2",
+        "Huruf yang hilang", "Ejaan (Rechtschreibung)", "Kalimat sederhana", "Warna benda & kalimat", "Deutsch-Champion"
+    )
+    private val islamTopics = listOf(
+        "Kalimat thayyibah", "Rukun Islam", "Rukun Iman", "Doa sehari-hari", "Akhlak terpuji",
+        "Wudhu", "Shalat lima waktu", "Asmaul Husna", "Malaikat & tugasnya", "Ulangan PAI 1",
+        "Kitab suci", "Kisah para nabi", "Nabi Muhammad SAW", "Surat-surat pendek", "Al-Qur'an & nabi",
+        "Puasa & hari raya", "Ibadah & tempat suci", "Akhlak kepada sesama", "Bacaan doa & artinya", "Ulangan PAI 2",
+        "Kapan mengucapkan kalimat thayyibah", "Asmaul Husna lanjutan", "Rukun iman lanjutan", "Shalat & wudhu lanjutan",
+        "Juara Anak Saleh"
     )
     private val pknTopics = listOf(
         "Sikap baik & buruk", "Lambang sila Pancasila", "Sikap kepada teman", "Lambang & sikap baik", "Aturan di rumah",

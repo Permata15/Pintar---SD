@@ -41,6 +41,7 @@ import com.example.ui.components.BouncyCard
 fun GamesHubScreen(
     scores: Map<String, GameScoreEntity>,
     onOpenGame: (GameInfo) -> Unit,
+    onOpenVideo: (com.example.ui.video.VideoLesson) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
@@ -60,7 +61,7 @@ fun GamesHubScreen(
                             .padding(20.dp)
                     ) {
                         Column {
-                            Text("🎮 Main Sambil Belajar", style = MaterialTheme.typography.headlineSmall, color = Color.White)
+                            Text("🎮 Main & Nonton Sambil Belajar", style = MaterialTheme.typography.headlineSmall, color = Color.White)
                             Text(
                                 "Setiap game melatih berhitung, membaca, dan kosakata. Kumpulkan bintang & poin!",
                                 style = MaterialTheme.typography.bodyMedium,
@@ -70,7 +71,18 @@ fun GamesHubScreen(
                     }
                 }
             }
-            items(GameCatalog.all, key = { it.id }) { game ->
+            item { com.example.ui.video.VideoShelf(onOpen = onOpenVideo) }
+
+            GameCatalog.all.groupBy { it.subject }.forEach { (subject, games) ->
+            item(key = "hdr_${subject.name}") {
+                Text(
+                    "${subject.emoji} Game ${subject.title}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = subject.accentColor,
+                    modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+            items(games, key = { it.id }) { game ->
                 val s = scores[game.id]
                 BouncyCard(
                     onClick = { onOpenGame(game) },
@@ -111,6 +123,7 @@ fun GamesHubScreen(
                     }
                 }
             }
+            }
         }
     }
 }
@@ -122,6 +135,7 @@ fun GameHostScreen(
     bestScore: Int,
     onCorrect: () -> Unit,
     onWrong: () -> Unit,
+    onTap: () -> Unit,
     onSpeak: (String, String) -> Unit,
     onFinish: (gameId: String, score: Int, stars: Int) -> Unit,
     onStopAudio: () -> Unit,
@@ -137,6 +151,7 @@ fun GameHostScreen(
     val cb = GameCallbacks(
         onCorrect = onCorrect,
         onWrong = onWrong,
+        onTap = onTap,
         onSpeak = onSpeak,
         onFinish = { score, stars -> onFinish(info.id, score, stars) },
         onReplay = { session++ },
@@ -148,6 +163,8 @@ fun GameHostScreen(
             GameKind.BALLOON -> BalloonPopGame(info, bestScore, cb)
             GameKind.MEMORY -> MemoryMatchGame(info, bestScore, cb)
             GameKind.WORD_BUILDER -> WordBuilderGame(info, bestScore, cb)
+            GameKind.CATCH -> CatchGame(info, bestScore, cb)
+            GameKind.MONSTER -> HungryMonsterGame(info, bestScore, cb)
         }
     }
 }

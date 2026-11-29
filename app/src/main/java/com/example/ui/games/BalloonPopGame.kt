@@ -37,6 +37,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.domain.GermanBank
+import com.example.domain.IslamBank
 import com.example.domain.WordBank
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -83,6 +85,16 @@ private fun newRound(mode: String, used: Set<String>): BalloonRound {
             val wrong = "ABCDEGHIJKLMNOPRSTU".map { it.toString() }.filter { it != c }.shuffled().take(3)
             return BalloonRound("Huruf awal dari \"${w.word}\" adalah ...", w.emoji, "Huruf awal dari ${w.word}", "id-ID", c, (wrong + c).shuffled()).copy(correct = c)
         }
+        "de" -> {
+            val pool = GermanBank.words.filter { it.category !in setOf("verb", "color") && it.word !in used }
+            val w = pool.ifEmpty { GermanBank.words }.random()
+            val wrong = GermanBank.words.filter { it.category != "verb" && it.word != w.word }.shuffled().take(3).map { it.bare }
+            return BalloonRound("Platze den Ballon! (Letuskan balon)", w.emoji, w.word, "de-DE", w.bare, (wrong + w.bare).shuffled())
+        }
+        "pai" -> {
+            val r = IslamBank.thayyibahSituations.filter { it[0] !in used }.ifEmpty { IslamBank.thayyibahSituations }.random()
+            return BalloonRound(r[0], "🤲", r[0], "id-ID", r[1], (r.drop(2) + r[1]).shuffled()).copy(correct = r[1])
+        }
         "pkn" -> {
             val g = goodShort.filter { it !in used }.ifEmpty { goodShort }.random()
             val wrong = badShort.shuffled().take(3)
@@ -110,6 +122,7 @@ fun BalloonPopGame(info: GameInfo, bestScore: Int, cb: GameCallbacks) {
 
     fun nextRound() {
         used.add(round.correct)
+        used.add(round.prompt)
         roundIndex++
         if (roundIndex >= totalRounds || lives <= 0) {
             over = true
@@ -205,7 +218,7 @@ fun BalloonPopGame(info: GameInfo, bestScore: Int, cb: GameCallbacks) {
                     Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(round.prompt, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = if (info.mode == "pkn") "Pilih yang terpuji 👍" else "Ketuk untuk dengar 🔊",
+                            text = when (info.mode) { "pkn" -> "Pilih yang terpuji 👍"; "pai" -> "Pilih ucapan yang tepat 🤲"; else -> "Ketuk untuk dengar 🔊" },
                             style = MaterialTheme.typography.headlineSmall,
                             color = info.subject.accentColor,
                             fontWeight = FontWeight.Bold

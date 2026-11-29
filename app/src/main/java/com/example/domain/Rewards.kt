@@ -160,6 +160,64 @@ object Rewards {
                 🎖️|Pahlawan Cilik
                 👑|Juara Pancasila
                 """
+            ),
+            Subject.GERMAN to parse(
+                """
+                🥨|Brezel Lezat
+                🏰|Schloss Ajaib
+                🐻|Teddybär
+                🚂|Kereta Uap
+                🧃|Apfelsaft
+                🌲|Hutan Hitam
+                🦉|Eule Bijak
+                🐿️|Tupai Lincah
+                🦔|Landak Mungil
+                🦌|Rusa Hutan
+                ⚽|Fußball Hebat
+                🚗|Auto Cepat
+                🎻|Biola Merdu
+                ⛄|Manusia Salju
+                🍰|Kuchen Manis
+                🌭|Wurst Gurih
+                🧀|Keju Lezat
+                🎡|Bianglala
+                🏔️|Pegunungan Alpen
+                🦢|Angsa Putih
+                🍄|Jamur Hutan
+                🐞|Marienkäfer
+                🎈|Balon Ceria
+                🏅|Medali Emas
+                👑|Deutsch-König
+                """
+            ),
+            Subject.ISLAMIC to parse(
+                """
+                🌙|Bulan Sabit
+                ⭐|Bintang Malam
+                🕌|Masjid Indah
+                📖|Al-Qur'an Mulia
+                🤲|Tangan Berdoa
+                📿|Tasbih Zikir
+                🕋|Ka'bah
+                🐫|Unta Sabar
+                🌴|Pohon Kurma
+                🏮|Lentera Ramadan
+                🍲|Hidangan Berbuka
+                🌅|Fajar Subuh
+                🌇|Senja Magrib
+                💧|Air Wudhu
+                🧕|Anak Salehah
+                🧒|Anak Saleh
+                🎁|Hadiah Idul Fitri
+                🐑|Domba Kurban
+                🌸|Akhlak Mulia
+                💚|Hati Bersih
+                🕊️|Merpati Damai
+                ☀️|Cahaya Iman
+                🌈|Rahmat Allah
+                🏆|Hafiz Cilik
+                👑|Juara Anak Saleh
+                """
             )
         )
     }

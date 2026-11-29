@@ -2,6 +2,8 @@ package com.example.domain
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.Brightness3
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Diversity3
 import androidx.compose.material.icons.rounded.MenuBook
@@ -12,6 +14,10 @@ import com.example.ui.theme.ArabicAccent
 import com.example.ui.theme.ArabicContainer
 import com.example.ui.theme.EnglishAccent
 import com.example.ui.theme.EnglishContainer
+import com.example.ui.theme.GermanAccent
+import com.example.ui.theme.GermanContainer
+import com.example.ui.theme.IslamicAccent
+import com.example.ui.theme.IslamicContainer
 import com.example.ui.theme.IndonesianAccent
 import com.example.ui.theme.IndonesianContainer
 import com.example.ui.theme.MathAccent
@@ -72,6 +78,24 @@ enum class Subject(
         accentColor = PknAccent,
         containerColor = PknContainer,
         icon = Icons.Rounded.Diversity3
+    ),
+    GERMAN(
+        title = "Bahasa Jerman Kids",
+        subtitle = "Farben, Zahlen, Tiere & Hallo!",
+        mascotTip = "Hallo! Dengarkan dan tirukan bahasa Jermannya ya!",
+        emoji = "🇩🇪",
+        accentColor = GermanAccent,
+        containerColor = GermanContainer,
+        icon = Icons.Rounded.Language
+    ),
+    ISLAMIC(
+        title = "Pendidikan Agama Islam",
+        subtitle = "Rukun Islam, doa harian & kisah nabi",
+        mascotTip = "Bismillah dulu sebelum mulai belajar ya!",
+        emoji = "🕌",
+        accentColor = IslamicAccent,
+        containerColor = IslamicContainer,
+        icon = Icons.Rounded.Brightness3
     )
 }
 

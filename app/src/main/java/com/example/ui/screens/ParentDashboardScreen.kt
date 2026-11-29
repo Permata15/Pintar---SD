@@ -87,6 +87,7 @@ fun ParentDashboardScreen(
     onToggleSoundEffects: () -> Unit,
     onResetProgress: () -> Unit,
     onGoToLearn: () -> Unit,
+    extraSection: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     if (!gateState.isUnlocked) {
@@ -105,6 +106,7 @@ fun ParentDashboardScreen(
             onToggleSoundEffects = onToggleSoundEffects,
             onResetProgress = onResetProgress,
             onGoToLearn = onGoToLearn,
+            extraSection = extraSection,
             modifier = modifier
         )
     }
@@ -228,6 +230,7 @@ private fun ParentReportContent(
     onToggleSoundEffects: () -> Unit,
     onResetProgress: () -> Unit,
     onGoToLearn: () -> Unit,
+    extraSection: @Composable () -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showNameDialog by remember { mutableStateOf(false) }
@@ -409,6 +412,8 @@ private fun ParentReportContent(
                     onRequestReset = { showResetDialog = true }
                 )
             }
+
+            item { extraSection() }
 
             item { Spacer(modifier = Modifier.height(12.dp)) }
         }

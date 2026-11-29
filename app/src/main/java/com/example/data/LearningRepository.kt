@@ -120,6 +120,7 @@ class LearningRepository(private val dao: PintarDao) {
     val badgesFlow: Flow<List<BadgeItem>> =
         combine(profileFlow, allProgressFlow, dao.observeRecentSessions(), dao.observeGameScores()) { profile, progress, sessions, games ->
             val levelsCleared = progress.count { it.bestStars >= 2 }
+            val allLevels = Subject.entries.size * DifficultyTier.MAX_LEVEL
             val gamesPlayed = games.sumOf { it.playCount }
             val totalCorrectAll = progress.sumOf { it.totalCorrect }
             val mathCorrect = progress.filter { it.subjectName == Subject.MATH.name }.sumOf { it.totalCorrect }
@@ -232,10 +233,10 @@ class LearningRepository(private val dao: PintarDao) {
                 BadgeItem(
                     id = "level_125",
                     title = "Juara Pintar SD",
-                    description = "Lulus seluruh 125 jenjang",
+                    description = "Lulus seluruh ${allLevels} jenjang",
                     emoji = "👑",
-                    unlocked = levelsCleared >= 125,
-                    progressText = "${levelsCleared.coerceAtMost(125)}/125 jenjang"
+                    unlocked = levelsCleared >= allLevels,
+                    progressText = "${levelsCleared.coerceAtMost(allLevels)}/${allLevels} jenjang"
                 ),
                 BadgeItem(
                     id = "gamer_10",

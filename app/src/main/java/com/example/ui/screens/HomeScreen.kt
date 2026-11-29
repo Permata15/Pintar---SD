@@ -50,6 +50,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.local.ChildProfileEntity
 import com.example.data.local.SubjectProgressEntity
@@ -62,6 +63,8 @@ import com.example.ui.theme.SunnyAmber
 
 @Composable
 fun HomeScreen(
+    onOpenVideos: () -> Unit = {},
+    onOpenChat: () -> Unit = {},
     profile: ChildProfileEntity,
     allProgress: List<SubjectProgressEntity>,
     todayQuestions: Int,
@@ -338,6 +341,13 @@ fun HomeScreen(
                 )
             }
 
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    QuickCard("🎬", "Video Belajar", "Tonton & dengarkan", Color(0xFFFFEDD5), Color(0xFFEA580C), Modifier.weight(1f), onOpenVideos)
+                    QuickCard("🦉", "Tanya Kak Pintar", "Ngobrol dengan AI", Color(0xFFE0E7FF), Color(0xFF4F46E5), Modifier.weight(1f), onOpenChat)
+                }
+            }
+
             items(Subject.entries, key = { it.name }) { subject ->
                 val subjectRows = allProgress.filter { it.subjectName == subject.name }
                 val totalStars = subjectRows.sumOf { it.bestStars }
@@ -440,6 +450,34 @@ private fun SubjectCard(
                     tint = subject.accentColor,
                     modifier = Modifier.size(16.dp)
                 )
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun QuickCard(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    bg: Color,
+    accent: Color,
+    modifier: Modifier,
+    onClick: () -> Unit
+) {
+    com.example.ui.components.BouncyCard(onClick = onClick, modifier = modifier, borderColor = accent.copy(alpha = 0.35f)) {
+        Row(
+            modifier = Modifier
+                .background(bg)
+                .padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(emoji, fontSize = 30.sp)
+            Spacer(modifier = Modifier.width(8.dp))
+            Column {
+                Text(title, style = MaterialTheme.typography.titleSmall, color = accent)
+                Text(subtitle, style = MaterialTheme.typography.labelSmall)
             }
         }
     }
