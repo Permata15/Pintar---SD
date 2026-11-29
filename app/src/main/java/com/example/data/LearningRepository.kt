@@ -232,7 +232,7 @@ class LearningRepository(private val dao: PintarDao) {
                 ),
                 BadgeItem(
                     id = "level_125",
-                    title = "Juara Pintar SD",
+                    title = "Juara Farenscha Smart",
                     description = "Lulus seluruh ${allLevels} jenjang",
                     emoji = "👑",
                     unlocked = levelsCleared >= allLevels,

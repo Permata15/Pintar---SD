@@ -1,4 +1,4 @@
-name: Build APK Pintar SD
+name: Build APK Farenscha Smart
 
 on:
   push:
@@ -59,16 +59,16 @@ jobs:
       - name: Rename APK
         run: |
           mkdir -p out
-          cp app/build/outputs/apk/debug/app-debug.apk out/PintarSD.apk
+          cp app/build/outputs/apk/debug/app-debug.apk out/farenscha-smart.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: PintarSD-apk
-          path: out/PintarSD.apk
+          name: farenscha-smart-apk
+          path: out/farenscha-smart.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Pintar SD build ${{ github.run_number }}
-          files: out/PintarSD.apk
+          name: Farenscha Smart build ${{ github.run_number }}
+          files: out/farenscha-smart.apk
