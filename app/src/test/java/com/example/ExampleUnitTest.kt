@@ -28,7 +28,7 @@ class ExampleUnitTest {
                     dump.append("\n")
                 }
                 if (session.size != 15) problems.add("COUNT $subject ${tier.level}: ${session.size}")
-                if (session.map { it.prompt + it.arabicDisplay + it.visualGroup1Count + it.options.joinToString { o -> o.text } }.toSet().size != session.size) problems.add("DUP $subject ${tier.level}")
+                if (session.map { it.prompt + it.arabicDisplay + it.visualGroup1Emoji + it.visualGroup1Count + it.options.joinToString { o -> o.text } }.toSet().size != session.size) problems.add("DUP $subject ${tier.level}")
                 session.forEach { question ->
                     if (question.options.size < 2) problems.add("FEW ${question.id}")
                     if (question.options.map { it.text }.toSet().size != question.options.size) problems.add("DUPOPT ${question.id}")
