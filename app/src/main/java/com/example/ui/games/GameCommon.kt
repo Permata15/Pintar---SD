@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.sp
 import com.example.domain.Subject
 import com.example.ui.components.StarRatingRow
 
-enum class GameKind { WHACK, BALLOON, MEMORY, WORD_BUILDER, CATCH, MONSTER }
+enum class GameKind { WHACK, BALLOON, MEMORY, WORD_BUILDER, CATCH, MONSTER, SORT }
 
 data class GameInfo(
     val id: String,
@@ -79,7 +79,15 @@ object GameCatalog {
         GameInfo("memory_de", GameKind.MEMORY, "de", "Kartu Pasangan Jerman", "Cocokkan gambar dengan kata bahasa Jerman", "🃏", Subject.GERMAN, "Wortschatz"),
         GameInfo("word_de", GameKind.WORD_BUILDER, "de", "Buchstaben-Spiel", "Susun huruf menjadi kata bahasa Jerman", "🔤", Subject.GERMAN, "Mengeja"),
         GameInfo("balloon_pai", GameKind.BALLOON, "pai", "Balon Kalimat Thayyibah", "Letuskan balon ucapan yang tepat untuk tiap keadaan", "🤲", Subject.ISLAMIC, "Kalimat thayyibah"),
-        GameInfo("memory_pai", GameKind.MEMORY, "pai", "Pasangan Asmaul Husna", "Cocokkan nama Asmaul Husna dengan artinya", "🌙", Subject.ISLAMIC, "Asmaul Husna")
+        GameInfo("memory_pai", GameKind.MEMORY, "pai", "Pasangan Asmaul Husna", "Cocokkan nama Asmaul Husna dengan artinya", "🌙", Subject.ISLAMIC, "Asmaul Husna"),
+        GameInfo("sort_matter", GameKind.SORT, "sci_matter", "Sortir Wujud Benda", "Masukkan benda ke kotak padat, cair, atau gas", "🧊", Subject.SCIENCE, "Wujud benda"),
+        GameInfo("sort_food", GameKind.SORT, "sci_food", "Sortir Makanan Hewan", "Herbivora, karnivora, atau omnivora?", "🦁", Subject.SCIENCE, "Jenis makanan hewan"),
+        GameInfo("sort_breathe", GameKind.SORT, "sci_breathe", "Sortir Alat Napas", "Paru-paru, insang, atau trakea?", "🫁", Subject.SCIENCE, "Alat pernapasan"),
+        GameInfo("catch_sci", GameKind.CATCH, "sci", "Tangkap Makhluk Hidup", "Geser keranjang, tangkap yang termasuk makhluk hidup", "🌱", Subject.SCIENCE, "Ciri makhluk hidup"),
+        GameInfo("memory_sci", GameKind.MEMORY, "sci", "Pasangan Organ Tubuh", "Cocokkan organ tubuh dengan fungsinya", "🧠", Subject.SCIENCE, "Organ tubuh"),
+        GameInfo("sort_sbi", GameKind.SORT, "sbi", "Sortir Seni & Masjid", "Busana, alat musik, atau bagian masjid?", "🕌", Subject.ISLAMIC_ART, "Benda seni islami"),
+        GameInfo("balloon_sbi", GameKind.BALLOON, "sbi", "Balon Bulan Hijriah", "Letuskan balon nama bulan Hijriah yang tepat", "🌙", Subject.ISLAMIC_ART, "Kalender Hijriah"),
+        GameInfo("memory_sbi", GameKind.MEMORY, "sbi", "Pasangan Wali Songo", "Cocokkan nama Wali Songo dengan nama aslinya", "🌟", Subject.ISLAMIC_ART, "Wali Songo")
     )
 
     fun byId(id: String): GameInfo = all.firstOrNull { it.id == id } ?: all.first()

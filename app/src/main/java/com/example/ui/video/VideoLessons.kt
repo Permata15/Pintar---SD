@@ -86,6 +86,118 @@ object VideoLibrary {
                     VideoScene("🏆", "Pintar!", "Cari bentuk di sekitarmu", narration = listOf(id("Pintar! Coba cari benda berbentuk lingkaran, segitiga, dan persegi di rumahmu!")))
                 )
             ),
+            // ---------------- SAINS ----------------
+            VideoLesson(
+                "v_sci_indra", "Panca Indra Kita", Subject.SCIENCE, "👁️", "Lima indra untuk mengenal dunia (Kelas 1)",
+                listOf(
+                    VideoScene("🧒", "Panca Indra", "Lima alat untuk mengenal dunia", narration = listOf(id("Halo ilmuwan cilik! Tubuh kita punya lima indra yang disebut panca indra. Ayo kita kenali!"))),
+                    VideoScene("👁️", "Mata", "Indra penglihat", narration = listOf(id("Mata adalah indra penglihat. Dengan mata kita bisa melihat warna pelangi dan membaca buku."))),
+                    VideoScene("👂", "Telinga", "Indra pendengar", narration = listOf(id("Telinga adalah indra pendengar. Kita bisa mendengar suara burung dan lagu kesukaan."))),
+                    VideoScene("👃", "Hidung", "Indra pembau", narration = listOf(id("Hidung adalah indra pembau. Hmm, harumnya bunga dan kue yang baru matang!"))),
+                    VideoScene("👅", "Lidah", "Indra pengecap", narration = listOf(id("Lidah adalah indra pengecap. Lidah merasakan manis, asin, asam, dan pahit."))),
+                    VideoScene("✋", "Kulit", "Indra peraba", narration = listOf(id("Kulit adalah indra peraba. Kulit merasakan lembut, kasar, panas, dan dingin."))),
+                    VideoScene("🧼", "Rawat Indramu", "Jaga kebersihan dan kesehatan", narration = listOf(id("Rawat panca indramu ya! Baca di tempat terang, jangan mengorek telinga dengan benda tajam, dan rajin menggosok gigi."))),
+                    VideoScene("🏆", "Hebat!", "Ayo coba soalnya", narration = listOf(id("Hebat! Sekarang kamu sudah kenal panca indra. Ayo coba soal Sains!")))
+                )
+            ),
+            VideoLesson(
+                "v_sci_wujud", "Wujud Benda & Perubahannya", Subject.SCIENCE, "🧊", "Padat, cair, gas & perubahan wujud (Kelas 2-3)",
+                listOf(
+                    VideoScene("🧊💧💨", "Wujud Benda", "Padat • Cair • Gas", narration = listOf(id("Semua benda di sekitar kita punya wujud. Ada padat, cair, dan gas."))),
+                    VideoScene("🪨", "Benda Padat", "Bentuknya tetap", narration = listOf(id("Benda padat bentuknya tetap, contohnya batu, kayu, dan buku."))),
+                    VideoScene("🥛", "Benda Cair", "Bentuknya mengikuti wadah", narration = listOf(id("Benda cair bentuknya mengikuti wadahnya, contohnya air, susu, dan minyak."))),
+                    VideoScene("🎈", "Benda Gas", "Memenuhi seluruh ruangan", narration = listOf(id("Benda gas memenuhi seluruh ruangan. Udara di dalam balon adalah gas."))),
+                    VideoScene("🧊 ➡️ 💧", "Mencair", "Padat menjadi cair", narration = listOf(id("Es batu yang dibiarkan di luar akan mencair. Padat menjadi cair disebut mencair."))),
+                    VideoScene("💧 ➡️ 🧊", "Membeku", "Cair menjadi padat", narration = listOf(id("Air yang dimasukkan ke freezer menjadi es. Cair menjadi padat disebut membeku."))),
+                    VideoScene("♨️", "Menguap", "Cair menjadi gas", narration = listOf(id("Air yang dimasak lama-lama habis karena menguap. Cair menjadi gas disebut menguap."))),
+                    VideoScene("🌿💧", "Mengembun", "Gas menjadi cair", narration = listOf(id("Titik air di daun pada pagi hari terjadi karena mengembun. Gas menjadi cair disebut mengembun."))),
+                    VideoScene("⚪", "Menyublim", "Padat menjadi gas", narration = listOf(id("Kapur barus di lemari lama-lama habis karena menyublim. Padat langsung menjadi gas."))),
+                    VideoScene("🏆", "Pintar!", "Coba amati di rumah", narration = listOf(id("Pintar! Coba amati perubahan wujud benda di dapur rumahmu bersama ayah atau ibu.")))
+                )
+            ),
+            VideoLesson(
+                "v_sci_tumbuhan", "Tumbuhan & Fotosintesis", Subject.SCIENCE, "🌱", "Bagian tumbuhan dan cara membuat makanan (Kelas 2-4)",
+                listOf(
+                    VideoScene("🌳", "Tumbuhan", "Makhluk hidup yang hebat", narration = listOf(id("Tumbuhan adalah makhluk hidup. Tumbuhan bisa membuat makanannya sendiri!"))),
+                    VideoScene("🥕", "Akar", "Menyerap air dari tanah", narration = listOf(id("Akar menyerap air dan zat hara dari dalam tanah, juga membuat tumbuhan berdiri kokoh."))),
+                    VideoScene("🎋", "Batang", "Jalan air dan makanan", narration = listOf(id("Batang mengangkut air dan makanan ke seluruh bagian tumbuhan."))),
+                    VideoScene("🍃", "Daun", "Dapur tumbuhan", narration = listOf(id("Daun adalah dapur tumbuhan. Di daun ada zat hijau bernama klorofil."))),
+                    VideoScene("☀️ + 💧 + 💨", "Fotosintesis", "Cahaya + air + karbon dioksida", narration = listOf(id("Dengan cahaya matahari, air, dan karbon dioksida, daun membuat makanan. Proses ini disebut fotosintesis."))),
+                    VideoScene("🍬 + 🫧", "Hasil Fotosintesis", "Zat gula dan oksigen", narration = listOf(id("Fotosintesis menghasilkan zat gula untuk makanan tumbuhan dan oksigen yang kita hirup!"))),
+                    VideoScene("🌸", "Bunga", "Alat perkembangbiakan", narration = listOf(id("Bunga adalah alat perkembangbiakan. Lebah dan kupu-kupu membantu penyerbukan."))),
+                    VideoScene("🍎", "Buah & Biji", "Biji adalah calon tumbuhan baru", narration = listOf(id("Buah melindungi biji, dan biji adalah calon tumbuhan baru."))),
+                    VideoScene("🏆", "Ayo Tanam Pohon!", "Tumbuhan memberi kita oksigen", narration = listOf(id("Ayo rawat tumbuhan dan tanam pohon, karena tumbuhan memberi kita oksigen!")))
+                )
+            ),
+            VideoLesson(
+                "v_sci_hewan", "Hewan & Rantai Makanan", Subject.SCIENCE, "🦁", "Herbivora, karnivora, omnivora (Kelas 3-4)",
+                listOf(
+                    VideoScene("🐾", "Makanan Hewan", "Setiap hewan punya makanan berbeda", narration = listOf(id("Hewan juga butuh makan. Berdasarkan makanannya, hewan dibagi menjadi tiga kelompok."))),
+                    VideoScene("🐄 🐰 🦒", "Herbivora", "Pemakan tumbuhan", narration = listOf(id("Herbivora adalah hewan pemakan tumbuhan, seperti sapi, kelinci, dan jerapah."))),
+                    VideoScene("🦁 🐯 🦅", "Karnivora", "Pemakan daging", narration = listOf(id("Karnivora adalah hewan pemakan daging, seperti singa, harimau, dan elang."))),
+                    VideoScene("🐔 🐒 🐻", "Omnivora", "Pemakan segalanya", narration = listOf(id("Omnivora memakan tumbuhan dan daging, seperti ayam, monyet, dan beruang."))),
+                    VideoScene("🌾 ➡️ 🦗 ➡️ 🐸 ➡️ 🐍", "Rantai Makanan", "Siapa makan siapa", narration = listOf(id("Rumput dimakan belalang, belalang dimakan katak, katak dimakan ular. Ini disebut rantai makanan."))),
+                    VideoScene("🌾", "Produsen", "Tumbuhan hijau", narration = listOf(id("Tumbuhan hijau disebut produsen karena bisa membuat makanan sendiri."))),
+                    VideoScene("🍄", "Pengurai", "Jamur dan bakteri", narration = listOf(id("Jamur dan bakteri adalah pengurai. Mereka menguraikan makhluk yang sudah mati menjadi tanah yang subur."))),
+                    VideoScene("🏆", "Hebat!", "Jaga keseimbangan alam", narration = listOf(id("Hebat! Kalau satu bagian rantai makanan hilang, alam bisa tidak seimbang. Ayo sayangi hewan!")))
+                )
+            ),
+            VideoLesson(
+                "v_sci_air", "Siklus Air & Cuaca", Subject.SCIENCE, "🌧️", "Dari laut ke awan lalu hujan (Kelas 4)",
+                listOf(
+                    VideoScene("🌊", "Siklus Air", "Air terus berputar", narration = listOf(id("Tahukah kamu? Air di bumi terus berputar dalam sebuah siklus."))),
+                    VideoScene("☀️ 🌊", "Penguapan", "Air laut menjadi uap", narration = listOf(id("Panas matahari membuat air laut menguap menjadi uap air. Ini disebut penguapan atau evaporasi."))),
+                    VideoScene("☁️", "Pengembunan", "Uap air membentuk awan", narration = listOf(id("Di langit yang dingin, uap air mengembun dan membentuk awan. Ini disebut kondensasi."))),
+                    VideoScene("🌧️", "Hujan", "Air jatuh ke bumi", narration = listOf(id("Saat awan sudah berat, titik-titik air jatuh menjadi hujan."))),
+                    VideoScene("🏞️", "Kembali ke Laut", "Lewat sungai dan tanah", narration = listOf(id("Air hujan mengalir lewat sungai dan meresap ke tanah, lalu kembali ke laut. Siklus dimulai lagi!"))),
+                    VideoScene("🌈", "Pelangi", "Cahaya diuraikan titik air", narration = listOf(id("Setelah hujan, kadang muncul pelangi karena cahaya matahari diuraikan oleh titik-titik air."))),
+                    VideoScene("🌡️", "Alat Cuaca", "Termometer & anemometer", narration = listOf(id("Termometer mengukur suhu, dan anemometer mengukur kecepatan angin."))),
+                    VideoScene("🏆", "Hemat Air!", "Jaga sumber air kita", narration = listOf(id("Ayo hemat air dan tanam pohon agar air bersih selalu tersedia!")))
+                )
+            ),
+            VideoLesson(
+                "v_sci_tatasurya", "Tata Surya Kita", Subject.SCIENCE, "🪐", "Matahari dan 8 planet (Kelas 6)",
+                listOf(
+                    VideoScene("☀️", "Tata Surya", "Matahari sebagai pusat", narration = listOf(id("Ayo berpetualang ke luar angkasa! Pusat tata surya kita adalah matahari, sebuah bintang yang sangat besar."))),
+                    VideoScene("🪨", "Merkurius", "Planet terkecil & terdekat", narration = listOf(id("Merkurius adalah planet terkecil dan paling dekat dengan matahari."))),
+                    VideoScene("🔥", "Venus", "Planet terpanas", narration = listOf(id("Venus adalah planet terpanas karena selimut udaranya sangat tebal."))),
+                    VideoScene("🌍", "Bumi", "Rumah kita", narration = listOf(id("Bumi adalah planet ketiga, satu-satunya planet yang dihuni makhluk hidup. Bulan adalah satelit bumi."))),
+                    VideoScene("🔴", "Mars", "Planet merah", narration = listOf(id("Mars dijuluki planet merah karena tanahnya berwarna kemerahan."))),
+                    VideoScene("🟠", "Jupiter", "Planet terbesar", narration = listOf(id("Jupiter adalah planet terbesar dalam tata surya."))),
+                    VideoScene("🪐", "Saturnus", "Planet bercincin", narration = listOf(id("Saturnus terkenal dengan cincinnya yang sangat indah."))),
+                    VideoScene("🔵", "Uranus & Neptunus", "Planet es yang jauh", narration = listOf(id("Uranus dan Neptunus adalah planet yang sangat jauh dan dingin. Neptunus adalah planet terjauh."))),
+                    VideoScene("🌍🔄", "Rotasi & Revolusi", "Siang-malam dan pergantian tahun", narration = listOf(id("Bumi berputar pada porosnya disebut rotasi, menyebabkan siang dan malam. Bumi mengelilingi matahari disebut revolusi, lamanya satu tahun."))),
+                    VideoScene("🚀", "Astronaut Cilik!", "Hafalkan urutan planet", narration = listOf(id("Hebat, astronaut cilik! Urutan planet: Merkurius, Venus, Bumi, Mars, Jupiter, Saturnus, Uranus, Neptunus!")))
+                )
+            ),
+            // ---------------- SENI BUDAYA ISLAM ----------------
+            VideoLesson(
+                "v_sbi_kaligrafi", "Mengenal Kaligrafi", Subject.ISLAMIC_ART, "✒️", "Seni menulis indah huruf Arab",
+                listOf(
+                    VideoScene("✒️", "Kaligrafi", "Seni menulis indah", narration = listOf(id("Assalamualaikum! Kaligrafi adalah seni menulis indah huruf Arab."))),
+                    VideoScene("🖊️", "Qalam", "Pena kaligrafi", narration = listOf(id("Kaligrafi ditulis dengan pena khusus bernama qalam, biasanya dari bambu."))),
+                    VideoScene("بِسْمِ اللّٰهِ", "Bismillah", "Kalimat yang sering ditulis indah", narration = listOf(Segment("بِسْمِ اللّٰهِ", "ar-SA", "Bismillah"), id("Kalimat bismillah sering ditulis dalam bentuk kaligrafi."))),
+                    VideoScene("📖", "Khat Naskhi", "Mudah dibaca", narration = listOf(id("Khat Naskhi mudah dibaca dan dipakai dalam mushaf Al-Qur'an."))),
+                    VideoScene("🔷", "Khat Kufi", "Kaku dan bersudut", narration = listOf(id("Khat Kufi bentuknya kaku dan bersudut. Ini salah satu khat tertua."))),
+                    VideoScene("🌀", "Khat Diwani", "Meliuk-liuk indah", narration = listOf(id("Khat Diwani bentuknya meliuk-liuk, berasal dari masa Turki Utsmani."))),
+                    VideoScene("🕌", "Hiasan Masjid", "Kaligrafi menghiasi dinding", narration = listOf(id("Kaligrafi sering menghiasi dinding dan kubah masjid. Indah sekali!"))),
+                    VideoScene("🏆", "Ayo Berkarya!", "Coba menulis huruf hijaiyah", narration = listOf(id("Ayo belajar menulis huruf hijaiyah dengan rapi. Siapa tahu kamu jadi kaligrafer hebat!")))
+                )
+            ),
+            VideoLesson(
+                "v_sbi_masjid", "Bagian-Bagian Masjid", Subject.ISLAMIC_ART, "🕌", "Kubah, menara, mihrab, mimbar",
+                listOf(
+                    VideoScene("🕌", "Masjid", "Rumah ibadah umat Islam", narration = listOf(id("Masjid adalah rumah ibadah umat Islam. Ayo kenali bagian-bagiannya!"))),
+                    VideoScene("🔵", "Kubah", "Atap setengah bola", narration = listOf(id("Kubah adalah atap masjid yang berbentuk setengah bola."))),
+                    VideoScene("🗼", "Menara", "Tempat mengumandangkan azan", narration = listOf(id("Menara adalah bangunan tinggi. Dulu muazin mengumandangkan azan dari menara."))),
+                    VideoScene("🧭", "Mihrab", "Tempat imam", narration = listOf(id("Mihrab adalah tempat imam memimpin shalat, menghadap ke arah kiblat."))),
+                    VideoScene("🪜", "Mimbar", "Tempat khatib berkhotbah", narration = listOf(id("Mimbar adalah tempat khatib menyampaikan khotbah, misalnya saat shalat Jumat."))),
+                    VideoScene("🥁", "Beduk", "Tanda waktu shalat", narration = listOf(id("Di banyak masjid di Indonesia ada beduk yang dipukul sebagai tanda masuk waktu shalat."))),
+                    VideoScene("🚰", "Tempat Wudhu", "Bersuci sebelum shalat", narration = listOf(id("Sebelum shalat, kita berwudhu di tempat wudhu."))),
+                    VideoScene("🤫", "Adab di Masjid", "Tenang dan bersih", narration = listOf(id("Di masjid kita harus tenang, tidak berlari, dan menjaga kebersihan."))),
+                    VideoScene("🏆", "Pintar!", "Ayo ke masjid", narration = listOf(id("Pintar! Ayo rajin ke masjid bersama ayah dan ibu!")))
+                )
+            ),
             // ---------------- BAHASA INGGRIS ----------------
             vocabLesson(
                 "v_en_colors", "Colors (Warna)", Subject.ENGLISH, "🎨", "Belajar nama warna dalam bahasa Inggris",

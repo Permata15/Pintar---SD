@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.GermanBank
 import com.example.domain.IslamBank
+import com.example.domain.IslamicArtBank
 import com.example.domain.WordBank
 import kotlinx.coroutines.delay
 import kotlin.random.Random
@@ -90,6 +91,13 @@ private fun newRound(mode: String, used: Set<String>): BalloonRound {
             val w = pool.ifEmpty { GermanBank.words }.random()
             val wrong = GermanBank.words.filter { it.category != "verb" && it.word != w.word }.shuffled().take(3).map { it.bare }
             return BalloonRound("Platze den Ballon! (Letuskan balon)", w.emoji, w.word, "de-DE", w.bare, (wrong + w.bare).shuffled())
+        }
+        "sbi" -> {
+            val m = IslamicArtBank.hijriMonths
+            val i = (0..10).filter { m[it + 1] !in used }.ifEmpty { (0..10).toList() }.random()
+            val c = m[i + 1]
+            val wrong = m.filter { it != c && it != m[i] }.shuffled().take(3)
+            return BalloonRound("Bulan Hijriah sesudah ${m[i]} adalah ...", "🌙", "Bulan Hijriah sesudah ${m[i]}", "id-ID", c, (wrong + c).shuffled())
         }
         "pai" -> {
             val r = IslamBank.thayyibahSituations.filter { it[0] !in used }.ifEmpty { IslamBank.thayyibahSituations }.random()
@@ -218,7 +226,7 @@ fun BalloonPopGame(info: GameInfo, bestScore: Int, cb: GameCallbacks) {
                     Column(modifier = Modifier.padding(start = 12.dp).weight(1f)) {
                         Text(round.prompt, style = MaterialTheme.typography.titleMedium)
                         Text(
-                            text = when (info.mode) { "pkn" -> "Pilih yang terpuji 👍"; "pai" -> "Pilih ucapan yang tepat 🤲"; else -> "Ketuk untuk dengar 🔊" },
+                            text = when (info.mode) { "pkn" -> "Pilih yang terpuji 👍"; "pai" -> "Pilih ucapan yang tepat 🤲"; "sbi" -> "Pilih bulan yang tepat 🌙"; else -> "Ketuk untuk dengar 🔊" },
                             style = MaterialTheme.typography.headlineSmall,
                             color = info.subject.accentColor,
                             fontWeight = FontWeight.Bold

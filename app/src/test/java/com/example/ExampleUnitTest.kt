@@ -27,7 +27,7 @@ class ExampleUnitTest {
                     q.options.forEachIndexed { oi, o -> dump.append(if (oi == q.correctIndex) "[*${o.text}*] " else "${o.text} | ") }
                     dump.append("\n")
                 }
-                if (session.size != 15) problems.add("COUNT $subject ${tier.level}: ${session.size}")
+                if (session.size != QuestionGenerator.questionsPerLevel(subject)) problems.add("COUNT $subject ${tier.level}: ${session.size}")
                 if (session.map { it.prompt + it.arabicDisplay + it.visualGroup1Emoji + it.visualGroup1Count + it.options.joinToString { o -> o.text } }.toSet().size != session.size) problems.add("DUP $subject ${tier.level}")
                 session.forEach { question ->
                     if (question.options.size < 2) problems.add("FEW ${question.id}")

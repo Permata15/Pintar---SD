@@ -54,3 +54,9 @@ val GermanAccent = Color(0xFFD97706)
 val GermanContainer = Color(0xFFFEF3C7)
 val IslamicAccent = Color(0xFF059669)
 val IslamicContainer = Color(0xFFD1FAE5)
+
+// Sains & Seni Budaya Islam
+val ScienceAccent = Color(0xFF0284C7)
+val ScienceContainer = Color(0xFFE0F2FE)
+val IslamicArtAccent = Color(0xFF9333EA)
+val IslamicArtContainer = Color(0xFFF3E8FF)

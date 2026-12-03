@@ -46,7 +46,14 @@ private data class CatchRound(val prompt: String, val speech: String, val locale
 
 private data class Falling(val id: Int, val text: String, val correct: Boolean, val x: Float, val y: Float, val speed: Float, val done: Boolean = false)
 
+private val livingThings = listOf("🐱 Kucing", "🌳 Pohon", "🐟 Ikan", "🌻 Bunga", "🐦 Burung", "🐛 Ulat", "🍄 Jamur", "🐸 Katak", "🌵 Kaktus", "🐝 Lebah")
+private val nonLiving = listOf("🪨 Batu", "🪑 Kursi", "🚗 Mobil", "📘 Buku", "⚽ Bola", "✏️ Pensil", "🧸 Boneka", "⏰ Jam", "🎈 Balon", "🥄 Sendok")
+
 private fun newCatchRound(mode: String, score: Int): CatchRound = when (mode) {
+    "sci" -> {
+        val c = livingThings.random()
+        CatchRound("Tangkap MAKHLUK HIDUP! 🌱", "Tangkap makhluk hidup", "id-ID", c, nonLiving.shuffled().take(3))
+    }
     "en" -> {
         val w = WordBank.englishWords.filter { it.category in setOf("animal", "food", "thing") }.random()
         val wrong = WordBank.englishWords.filter { it.word != w.word && it.word.length <= 9 }.shuffled().take(3).map { it.word }

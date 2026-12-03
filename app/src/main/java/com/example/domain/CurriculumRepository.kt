@@ -29,7 +29,7 @@ object CurriculumRepository {
         val generated = QuestionGenerator.generate(subject, tier.level)
         val specialPrompts = special.map { it.prompt }.toSet()
         return (special + generated.filter { it.prompt !in specialPrompts })
-            .take(DifficultyTier.QUESTIONS_PER_LEVEL)
+            .take(QuestionGenerator.questionsPerLevel(subject))
     }
 
     fun getQuizSession(subject: Subject, tier: DifficultyTier): List<QuizQuestion> {
@@ -82,6 +82,20 @@ object CurriculumRepository {
             FlashCardItem("g4", "der Hund • die Katze", "Anjing • Kucing", "Hewan dengan artikelnya", "🐶", "der Hund, die Katze", "de-DE"),
             FlashCardItem("g5", "rot • blau • gelb", "Merah • Biru • Kuning", "Nama warna", "🎨", "rot, blau, gelb", "de-DE"),
             FlashCardItem("g6", "Danke!", "Terima kasih!", "Ucapan sopan", "💛", "Danke!", "de-DE")
+        )
+        Subject.SCIENCE -> listOf(
+            FlashCardItem("sc1", "Panca Indra", "Mata • Telinga • Hidung • Lidah • Kulit", "Lima indra untuk mengenal dunia", "👁️", "Panca indra: mata, telinga, hidung, lidah, dan kulit", "id-ID"),
+            FlashCardItem("sc2", "Wujud Benda", "Padat • Cair • Gas", "Batu padat, air cair, udara gas", "🧊", "Wujud benda ada tiga: padat, cair, dan gas", "id-ID"),
+            FlashCardItem("sc3", "Fotosintesis", "Daun membuat makanan", "Butuh cahaya, air, dan karbon dioksida", "🌱", "Fotosintesis adalah proses tumbuhan membuat makanan di daun", "id-ID"),
+            FlashCardItem("sc4", "Siklus Air", "Menguap → Mengembun → Hujan", "Air terus berputar di bumi", "💧", "Siklus air: penguapan, pengembunan, lalu hujan", "id-ID"),
+            FlashCardItem("sc5", "Tata Surya", "8 planet mengelilingi Matahari", "Merkurius sampai Neptunus", "🪐", "Ada delapan planet yang mengelilingi matahari", "id-ID")
+        )
+        Subject.ISLAMIC_ART -> listOf(
+            FlashCardItem("sb1", "Kaligrafi", "Seni menulis indah huruf Arab", "Ditulis dengan qalam", "✒️", "Kaligrafi adalah seni menulis indah huruf Arab", "id-ID"),
+            FlashCardItem("sb2", "Masjid", "Kubah • Menara • Mihrab • Mimbar", "Bagian-bagian masjid", "🕌", "Bagian masjid antara lain kubah, menara, mihrab, dan mimbar", "id-ID"),
+            FlashCardItem("sb3", "Hadrah & Qasidah", "Seni musik rebana dan shalawat", "Musik islami Nusantara", "🥁", "Hadrah adalah kesenian rebana sambil bershalawat", "id-ID"),
+            FlashCardItem("sb4", "Wali Songo", "Sembilan wali penyebar Islam di Jawa", "Berdakwah lewat seni dan budaya", "🌟", "Wali Songo adalah sembilan wali penyebar Islam di Jawa", "id-ID"),
+            FlashCardItem("sb5", "Tari Saman", "Tarian dari Aceh", "Warisan budaya dunia UNESCO", "💃", "Tari Saman berasal dari Aceh", "id-ID")
         )
         Subject.ISLAMIC -> listOf(
             FlashCardItem("is1", "بِسْمِ اللّٰهِ", "Bismillāh", "Dengan nama Allah — sebelum memulai sesuatu", "🤲", "بِسْمِ اللّٰهِ", "ar-SA"),

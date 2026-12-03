@@ -679,7 +679,7 @@ private fun QuizResultView(
                 RewardCard(result = result)
             } else if (result.starsEarned < 2) {
                 Text(
-                    text = "Raih minimal 2 bintang (8 jawaban benar) untuk mendapat stiker hadiah 🎁",
+                    text = "Raih minimal 2 bintang (${(result.totalCount + 1) / 2} jawaban benar) untuk mendapat stiker hadiah 🎁",
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     color = MaterialTheme.colorScheme.onSurfaceVariant

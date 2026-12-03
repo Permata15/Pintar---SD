@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.domain.GermanBank
 import com.example.domain.IslamBank
+import com.example.domain.IslamicArtBank
 import com.example.domain.WordBank
 import kotlinx.coroutines.delay
 
@@ -50,7 +51,20 @@ private data class MemoryCard(
 private fun buildDeck(mode: String): List<MemoryCard> {
     val pairs = 6
     val cards = mutableListOf<MemoryCard>()
-    if (mode == "de") {
+    if (mode == "sci") {
+        listOf(
+            "👁️" to "Melihat", "👂" to "Mendengar", "👃" to "Mencium bau", "👅" to "Mengecap rasa",
+            "✋" to "Meraba", "❤️" to "Memompa darah", "🫁" to "Bernapas", "🧠" to "Berpikir", "🦷" to "Mengunyah"
+        ).shuffled().take(pairs).forEachIndexed { p, (e, fn) ->
+            cards.add(MemoryCard(0, p, e, null, true, fn, "id-ID"))
+            cards.add(MemoryCard(0, p, fn, null, false, fn, "id-ID"))
+        }
+    } else if (mode == "sbi") {
+        IslamicArtBank.waliSongo.shuffled().take(pairs).forEachIndexed { p, w ->
+            cards.add(MemoryCard(0, p, w[0], null, false, w[0], "id-ID"))
+            cards.add(MemoryCard(0, p, w[1], null, false, w[1], "id-ID"))
+        }
+    } else if (mode == "de") {
         GermanBank.words.filter { it.category in setOf("animal", "food", "thing", "nature", "clothes") }
             .shuffled().distinctBy { it.emoji }.take(pairs).forEachIndexed { p, w ->
                 cards.add(MemoryCard(0, p, w.emoji, null, true, w.meaning, "id-ID"))

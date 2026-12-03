@@ -218,6 +218,64 @@ object Rewards {
                 🏆|Hafiz Cilik
                 👑|Juara Anak Saleh
                 """
+            ),
+            Subject.SCIENCE to parse(
+                """
+                👁️|Mata Pengamat
+                🦷|Gigi Sehat
+                🐞|Kepik Kecil
+                🌙|Bulan Sabit
+                🧊|Es Batu
+                🌱|Tunas Hijau
+                🌦️|Cuaca Ceria
+                🐢|Kura-kura
+                🐣|Anak Ayam
+                💧|Tetes Air
+                ⚡|Kilat Energi
+                🧲|Magnet Ajaib
+                🌻|Bunga Matahari
+                🦁|Raja Rimba
+                🔊|Gelombang Bunyi
+                🦋|Metamorfosis
+                🫁|Paru-paru Sehat
+                🍎|Gizi Seimbang
+                ❤️|Jantung Kuat
+                🌡️|Termometer
+                🪐|Planet Cincin
+                🌍|Bumi Biru
+                💡|Bola Lampu
+                🧬|Ilmuwan Cilik
+                🚀|Astronaut Juara
+                """
+            ),
+            Subject.ISLAMIC_ART to parse(
+                """
+                🧢|Peci Rapi
+                🕌|Kubah Masjid
+                🥁|Rebana Ceria
+                🎶|Nada Shalawat
+                ✒️|Qalam Kaligrafi
+                🌙|Hilal Ramadan
+                🍙|Ketupat Lebaran
+                📅|Kalender Hijriah
+                🖋️|Khat Naskhi
+                ✴️|Motif Geometris
+                🏛️|Masjid Istiqlal
+                🕋|Masjidil Haram
+                🪕|Gambus Merdu
+                💃|Tari Saman
+                🏮|Pawai Obor
+                📖|Qari Cilik
+                🌟|Wali Songo
+                🎭|Wayang Dakwah
+                👑|Kesultanan
+                🏯|Keraton Tua
+                🔭|Ilmuwan Muslim
+                🌇|Alhambra
+                🎨|Kaligrafer Muda
+                🤝|Cinta Budaya
+                🏆|Juara Seni Islam
+                """
             )
         )
     }

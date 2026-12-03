@@ -165,6 +165,7 @@ fun GameHostScreen(
             GameKind.WORD_BUILDER -> WordBuilderGame(info, bestScore, cb)
             GameKind.CATCH -> CatchGame(info, bestScore, cb)
             GameKind.MONSTER -> HungryMonsterGame(info, bestScore, cb)
+            GameKind.SORT -> SortGame(info, bestScore, cb)
         }
     }
 }

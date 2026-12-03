@@ -194,7 +194,7 @@ fun SubjectLevelsScreen(
                                     color = subject.accentColor
                                 )
                                 Text(
-                                    text = "Setiap jenjang berisi 15 soal. Lulus = stiker hadiah + koin bonus. Tiap 5 jenjang dapat piala!",
+                                    text = "Setiap jenjang berisi ${QuestionGenerator.questionsPerLevel(subject)} soal${if (QuestionGenerator.gradeLabel(subject, 1) != null) " untuk Kelas 1 sampai Kelas 6 SD" else ""}. Lulus = stiker hadiah + koin bonus. Tiap 5 jenjang dapat piala!",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -215,7 +215,8 @@ fun SubjectLevelsScreen(
                     TierChallengeCard(
                         subject = subject,
                         tier = tier,
-                        topic = QuestionGenerator.topicFor(subject, tier.level),
+                        topic = QuestionGenerator.topicFor(subject, tier.level) +
+                            "  •  ${QuestionGenerator.questionsPerLevel(subject)} soal",
                         stars = stars,
                         bestScore = progress?.bestScore ?: 0,
                         isUnlocked = isUnlocked,

@@ -76,7 +76,7 @@ fun VideoShelf(onOpen: (VideoLesson) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("🎬 Video Belajar", style = MaterialTheme.typography.titleLarge)
         Text(
-            "Video animasi bersuara untuk Matematika, Bahasa Inggris & Bahasa Jerman. Bisa diputar tanpa internet!",
+            "Video animasi bersuara: Matematika, Sains, Seni Budaya Islam, Bahasa Inggris & Bahasa Jerman. Bisa diputar tanpa internet!",
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

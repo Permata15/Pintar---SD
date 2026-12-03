@@ -23,22 +23,33 @@ object QuestionGenerator {
             Subject.PKN -> pknTopics
             Subject.GERMAN -> germanTopics
             Subject.ISLAMIC -> islamTopics
+            Subject.SCIENCE -> ScienceT.topics
+            Subject.ISLAMIC_ART -> IslamicArtT.topics
         }
         return list.getOrElse(level - 1) { "Campuran" }
     }
 
+    /** Jumlah soal per jenjang: Sains & Seni Budaya Islam 30 soal, mapel lain 15 soal. */
+    fun questionsPerLevel(subject: Subject): Int =
+        if (subject == Subject.SCIENCE || subject == Subject.ISLAMIC_ART) 30 else DifficultyTier.QUESTIONS_PER_LEVEL
+
+    /** Label kelas untuk mapel kelas 1-6 (jenjang 1-4 kelas 1, 5-8 kelas 2, dst; 21-25 kelas 6). */
+    fun gradeLabel(subject: Subject, level: Int): String? =
+        if (subject == Subject.SCIENCE || subject == Subject.ISLAMIC_ART) "Kelas ${((level - 1) / 4 + 1).coerceAtMost(6)} SD" else null
+
     private fun build(subject: Subject, level: Int): List<QuizQuestion> {
-        val b = QBuilder(subject, level, subject.ordinal * 7919 + level * 131 + 17)
+        val target = questionsPerLevel(subject)
+        val b = QBuilder(subject, level, subject.ordinal * 7919 + level * 131 + 17, target)
         val primary = templatesFor(subject, level)
         var attempts = 0
-        while (b.size < DifficultyTier.QUESTIONS_PER_LEVEL && attempts < 800) {
+        while (b.size < target && attempts < 1500) {
             primary[b.rnd.nextInt(primary.size)].invoke(b)
             attempts++
         }
-        if (b.size < DifficultyTier.QUESTIONS_PER_LEVEL) {
-            // Cadangan: ambil dari jenjang sebelumnya agar selalu 15 soal
-            val backup = (1..minOf(DifficultyTier.MAX_LEVEL, level + 3)).flatMap { templatesFor(subject, it) }
-            while (b.size < DifficultyTier.QUESTIONS_PER_LEVEL && attempts < 3000) {
+        if (b.size < target) {
+            // Cadangan: ambil dari jenjang sekitar agar jumlah soal selalu penuh
+            val backup = (maxOf(1, level - 6)..minOf(DifficultyTier.MAX_LEVEL, level + 3)).flatMap { templatesFor(subject, it) }
+            while (b.size < target && attempts < 6000) {
                 backup[b.rnd.nextInt(backup.size)].invoke(b)
                 attempts++
             }
@@ -54,6 +65,8 @@ object QuestionGenerator {
         Subject.PKN -> PknT.forLevel(level)
         Subject.GERMAN -> GermanT.forLevel(level)
         Subject.ISLAMIC -> IslamT.forLevel(level)
+        Subject.SCIENCE -> ScienceT.forLevel(level)
+        Subject.ISLAMIC_ART -> IslamicArtT.forLevel(level)
     }
 
     private val mathTopics = listOf(
@@ -113,14 +126,14 @@ object QuestionGenerator {
 }
 
 /** Alat bantu pembuat soal. */
-internal class QBuilder(val subject: Subject, val level: Int, seed: Int) {
+internal class QBuilder(val subject: Subject, val level: Int, seed: Int, private val target: Int = DifficultyTier.QUESTIONS_PER_LEVEL) {
     val rnd = Random(seed)
     private val out = mutableListOf<QuizQuestion>()
     private val keys = HashSet<String>()
     private val tier = DifficultyTier.fromLevel(level)
     val size: Int get() = out.size
 
-    fun result(): List<QuizQuestion> = out.take(DifficultyTier.QUESTIONS_PER_LEVEL)
+    fun result(): List<QuizQuestion> = out.take(target)
 
     fun opt(
         text: String,
@@ -147,7 +160,7 @@ internal class QBuilder(val subject: Subject, val level: Int, seed: Int) {
         speechLocale: String = "id-ID",
         maxOptions: Int = 4
     ): Boolean {
-        if (out.size >= DifficultyTier.QUESTIONS_PER_LEVEL) return false
+        if (out.size >= target) return false
         val key = "$prompt|${arabicDisplay ?: ""}|${emoji1 ?: ""}$count1|${emoji2 ?: ""}$count2|${correct.text}"
         if (key in keys) return false
         val cleanWrong = wrong.filter { it.text != correct.text }.distinctBy { it.text }.take(maxOptions - 1)

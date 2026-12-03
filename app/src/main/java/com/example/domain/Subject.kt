@@ -4,6 +4,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.Brightness3
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.Diversity3
 import androidx.compose.material.icons.rounded.MenuBook
@@ -18,6 +20,10 @@ import com.example.ui.theme.GermanAccent
 import com.example.ui.theme.GermanContainer
 import com.example.ui.theme.IslamicAccent
 import com.example.ui.theme.IslamicContainer
+import com.example.ui.theme.IslamicArtAccent
+import com.example.ui.theme.IslamicArtContainer
+import com.example.ui.theme.ScienceAccent
+import com.example.ui.theme.ScienceContainer
 import com.example.ui.theme.IndonesianAccent
 import com.example.ui.theme.IndonesianContainer
 import com.example.ui.theme.MathAccent
@@ -96,6 +102,24 @@ enum class Subject(
         accentColor = IslamicAccent,
         containerColor = IslamicContainer,
         icon = Icons.Rounded.Brightness3
+    ),
+    SCIENCE(
+        title = "Sains (IPA)",
+        subtitle = "Kelas 1-6 • tubuh, hewan, tumbuhan, energi & tata surya",
+        mascotTip = "Ayo jadi ilmuwan cilik! Amati dan cari tahu ya!",
+        emoji = "🔬",
+        accentColor = ScienceAccent,
+        containerColor = ScienceContainer,
+        icon = Icons.Rounded.Science
+    ),
+    ISLAMIC_ART(
+        title = "Seni Budaya Islam",
+        subtitle = "Kelas 1-6 • kaligrafi, masjid, musik & tradisi islami",
+        mascotTip = "Seni Islam itu indah! Yuk kenali kaligrafi dan tradisinya!",
+        emoji = "🎨",
+        accentColor = IslamicArtAccent,
+        containerColor = IslamicArtContainer,
+        icon = Icons.Rounded.Palette
     )
 }
 
@@ -119,7 +143,7 @@ class DifficultyTier private constructor(val level: Int) {
         ).getOrElse(bandIndex) { "Tantangan Bintang" }
 
     val description: String
-        get() = "15 soal seru • raih 2 bintang untuk membuka jenjang berikutnya"
+        get() = "Raih 2 bintang untuk membuka jenjang berikutnya"
 
     val pointsPerCorrect: Int get() = 10 + bandIndex * 2
 
