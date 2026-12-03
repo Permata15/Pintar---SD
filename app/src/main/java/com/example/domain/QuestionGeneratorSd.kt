@@ -168,8 +168,8 @@ internal object ScienceT {
 
     private val adaptation: QBuilder.() -> Unit = {
         val (who, how) = pick(ScienceBank.adaptations)
-        if (rnd.nextBoolean()) add("Cara $who menyesuaikan diri dengan lingkungannya adalah ...", opt(how), others(ScienceBank.adaptations.map { it[1] }, how), "$who: ${how.lowercase()}.")
-        else add("\"$how\" adalah adaptasi dari ...", opt(who), others(ScienceBank.adaptations.map { it[0] }, who), "Itu adaptasi $who.")
+        if (rnd.nextBoolean()) add("Cara $who menyesuaikan diri dengan lingkungannya adalah ...", opt(how), others(ScienceBank.adaptations.map { it[1] }, how), "$who: ${how.replaceFirstChar { it.lowercase() }}.")
+        else add("\"$how\" adalah cara menyesuaikan diri dari ...", opt(who), others(ScienceBank.adaptations.map { it[0] }, who), "Itu adaptasi $who.")
     }
 
     private val lifeCycle: QBuilder.() -> Unit = {
@@ -287,7 +287,7 @@ internal object IslamicArtT {
         val pool = items.filter { it[3] in groups }
         val it0 = pick(pool)
         when (rnd.nextInt(3)) {
-            0 -> add("Kegunaan ${it0[0]} adalah ...", opt(it0[2]), others(items.map { it[2] }, it0[2]), "${it0[0]}: ${it0[2].lowercase()}.")
+            0 -> add("Kegunaan ${it0[0]} adalah ...", opt(it0[2]), others(items.map { it[2] }, it0[2]), "${it0[0]}: ${it0[2].replaceFirstChar { it.lowercase() }}.")
             1 -> add("\"${it0[2]}\" adalah ...", opt(it0[0]), others(pool.map { it[0] } + items.map { it[0] }, it0[0]), "Jawabannya ${it0[0]}.")
             else -> add("Gambar ${it0[1]} ini paling cocok dengan ...", opt(it0[0]), others(items.filter { it[1] != it0[1] }.map { it[0] }, it0[0]), "${it0[1]} = ${it0[0]}.")
         }
@@ -310,8 +310,8 @@ internal object IslamicArtT {
 
     private val khat: QBuilder.() -> Unit = {
         val (name, ciri) = pick(IslamicArtBank.khat)
-        if (rnd.nextBoolean()) add("Ciri khat $name adalah ...", opt(ciri), others(IslamicArtBank.khat.map { it.second }, ciri), "Khat $name: ${ciri.lowercase()}.")
-        else add("Khat yang \"${ciri.lowercase()}\" adalah khat ...", opt(name), others(IslamicArtBank.khat.map { it.first }, name), "Itu adalah khat $name.")
+        if (rnd.nextBoolean()) add("Ciri khat $name adalah ...", opt(ciri), others(IslamicArtBank.khat.map { it.second }, ciri), "Khat $name: ${ciri.replaceFirstChar { it.lowercase() }}.")
+        else add("Khat yang ciri-cirinya \"${ciri.replaceFirstChar { it.lowercase() }}\" adalah khat ...", opt(name), others(IslamicArtBank.khat.map { it.first }, name), "Itu adalah khat $name.")
     }
 
     private val wali: QBuilder.() -> Unit = {
@@ -333,8 +333,8 @@ internal object IslamicArtT {
 
     private val scientists: QBuilder.() -> Unit = {
         val (name, field) = pick(IslamicArtBank.scientists)
-        if (rnd.nextBoolean()) add("$name terkenal dalam bidang ...", opt(field), others(IslamicArtBank.scientists.map { it.second }, field), "$name: ${field.lowercase()}.")
-        else add("Ilmuwan muslim yang terkenal dengan \"${field.lowercase()}\" adalah ...", opt(name), others(IslamicArtBank.scientists.map { it.first }, name), "Dia adalah $name.")
+        if (rnd.nextBoolean()) add("$name terkenal dalam bidang ...", opt(field), others(IslamicArtBank.scientists.map { it.second }, field), "$name: $field.")
+        else add("Ilmuwan muslim yang terkenal dengan bidang: ${field}. Siapakah dia?", opt(name), others(IslamicArtBank.scientists.map { it.first }, name), "Dia adalah $name.")
     }
 
     private fun facts(vararg topics: String): QBuilder.() -> Unit = {
