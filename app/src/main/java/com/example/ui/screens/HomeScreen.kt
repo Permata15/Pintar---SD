@@ -65,6 +65,7 @@ import com.example.ui.theme.SunnyAmber
 fun HomeScreen(
     onOpenVideos: () -> Unit = {},
     onOpenChat: () -> Unit = {},
+    onOpenReading: () -> Unit = {},
     profile: ChildProfileEntity,
     allProgress: List<SubjectProgressEntity>,
     todayQuestions: Int,
@@ -345,6 +346,12 @@ fun HomeScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                     QuickCard("🎬", "Video Belajar", "Tonton & dengarkan", Color(0xFFFFEDD5), Color(0xFFEA580C), Modifier.weight(1f), onOpenVideos)
                     QuickCard("🦉", "Tanya Kak Pintar", "Ngobrol dengan AI", Color(0xFFE0E7FF), Color(0xFF4F46E5), Modifier.weight(1f), onOpenChat)
+                }
+            }
+
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    QuickCard("📚", "Bacaan Seru", "Cerita bergambar", Color(0xFFDCFCE7), Color(0xFF15803D), Modifier.weight(1f), onOpenReading)
                 }
             }
 

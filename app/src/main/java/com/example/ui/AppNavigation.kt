@@ -41,6 +41,7 @@ import com.example.domain.Subject
 import com.example.ui.chat.AiSettingsCard
 import com.example.ui.chat.KidChatScreen
 import com.example.ui.games.GameCatalog
+import com.example.ui.reading.ReadingScreen
 import com.example.ui.video.VideoPlayerScreen
 import com.example.ui.games.GameHostScreen
 import com.example.ui.games.GamesHubScreen
@@ -59,6 +60,7 @@ const val ROUTE_GAMES = "games"
 const val ROUTE_CHAT = "chat"
 const val ROUTE_VIDEO = "video/{lessonId}"
 const val ROUTE_GAME_PLAY = "game/{gameId}"
+const val ROUTE_READING = "reading"
 
 private data class BottomTabItem(
     val route: String,
@@ -190,6 +192,7 @@ fun PintarSdApp(
                 HomeScreen(
                     onOpenVideos = { goToTab(ROUTE_GAMES) },
                     onOpenChat = { goToTab(ROUTE_CHAT) },
+                    onOpenReading = { navController.navigate(ROUTE_READING) },
                     profile = profile,
                     allProgress = allProgress,
                     todayQuestions = todayQuestions,
@@ -198,6 +201,14 @@ fun PintarSdApp(
                         navController.navigate("subject/${subject.name}")
                     },
                     onToggleAutoRead = { mainViewModel.toggleAutoRead() }
+                )
+            }
+
+            composable(ROUTE_READING) {
+                ReadingScreen(
+                    isSpeaking = isSpeaking,
+                    onSpeak = { mainViewModel.speakSegments(it) },
+                    onStop = { mainViewModel.stopAudio() }
                 )
             }
 
